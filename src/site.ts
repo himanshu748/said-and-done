@@ -160,34 +160,65 @@ export async function recentPages(as: As, limit: number): Promise<ScanPage<Confl
 }
 
 export async function pageComments(as: As, pageId: string, deadline: number): Promise<ScanPage<ConfluenceComment>> {
-  const items: ConfluenceComment[] = [];
-  const cursors = new Set<string>();
-  let cursor: string | null = null;
   const remaining = deadline - Date.now();
-  if (remaining <= 0) return { items, more: true };
+  if (remaining <= 0) return { items: [], more: true };
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), remaining); });
-  try {
-    while (Date.now() < deadline) {
-      const path: ReturnType<typeof route> = cursor
-        ? route`/wiki/api/v2/pages/${pageId}/footer-comments?body-format=atlas_doc_format&limit=50&cursor=${cursor}`
-        : route`/wiki/api/v2/pages/${pageId}/footer-comments?body-format=atlas_doc_format&limit=50`;
-      const response = client(as).requestConfluence(path)
-        .then((res) => json<{ results: ConfluenceComment[]; _links?: { next?: string } }>(res, 'page comments'));
-      const page = await Promise.race([response, timeout]);
-      if (!page) break;
-      for (const comment of page.results) items.push({ ...comment, pageId });
-      if (!page._links?.next) return { items, more: false };
-      cursor = new URL(page._links.next, 'https://confluence.invalid').searchParams.get('cursor');
-      if (!cursor || cursors.has(cursor)) return { items, more: true };
-      cursors.add(cursor);
+
+  async function readPages(pathFor: (cursor: string | null) => ReturnType<typeof route>): Promise<ScanPage<ConfluenceComment>> {
+    const items: ConfluenceComment[] = [];
+    const cursors = new Set<string>();
+    let cursor: string | null = null;
+    try {
+      while (Date.now() < deadline) {
+        const response = client(as).requestConfluence(pathFor(cursor)).then(async (res) => {
+          const body = await json<{ results: ConfluenceComment[]; _links?: { next?: string } }>(res, 'page comments');
+          const next = body._links?.next ?? res.headers.get('Link')?.match(/<([^>]+)>\s*;\s*rel=(?:"next"|next)(?:\s*[,;]|\s*$)/i)?.[1];
+          return { items: body.results, next };
+        });
+        const page = await Promise.race([response, timeout]);
+        if (!page) break;
+        items.push(...page.items);
+        if (!page.next) return { items, more: false };
+        cursor = new URL(page.next, 'https://confluence.invalid').searchParams.get('cursor');
+        if (!cursor || cursors.has(cursor)) break;
+        cursors.add(cursor);
+      }
+    } catch {
+      return { items, more: true };
     }
-  } catch {
     return { items, more: true };
+  }
+
+  try {
+    const top = await readPages((cursor) => cursor
+      ? route`/wiki/api/v2/pages/${pageId}/footer-comments?body-format=atlas_doc_format&limit=50&cursor=${cursor}`
+      : route`/wiki/api/v2/pages/${pageId}/footer-comments?body-format=atlas_doc_format&limit=50`);
+    const comments = new Map(top.items.map((comment) => [comment.id, { ...comment, pageId }]));
+    const parents = [...comments.keys()];
+    let more = top.more;
+
+    // Read replies breadth-first, with at most four concurrent threads and the original scan deadline.
+    for (let offset = 0; offset < parents.length;) {
+      if (Date.now() >= deadline) return { items: [...comments.values()], more: true };
+      const end = Math.min(offset + 4, parents.length);
+      const replies = await Promise.all(parents.slice(offset, end).map((id) => readPages((cursor) => cursor
+        ? route`/wiki/api/v2/footer-comments/${id}/children?body-format=atlas_doc_format&limit=50&cursor=${cursor}`
+        : route`/wiki/api/v2/footer-comments/${id}/children?body-format=atlas_doc_format&limit=50`)));
+      for (const result of replies) {
+        more ||= result.more;
+        for (const comment of result.items) {
+          if (comments.has(comment.id)) continue;
+          comments.set(comment.id, { ...comment, pageId });
+          parents.push(comment.id);
+        }
+      }
+      offset = end;
+    }
+    return { items: [...comments.values()], more };
   } finally {
     clearTimeout(timer);
   }
-  return { items, more: true };
 }
 
 export async function visiblePageIds(ids: string[]): Promise<Set<string>> {
