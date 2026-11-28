@@ -29,11 +29,11 @@ const scan = (moduleKey: string) => {
   if (!handler) throw new Error('Scan resolver was not registered');
   return handler({ context: { moduleKey } });
 };
-const response = (body: object) => ({ ok: true, json: async () => body });
+const response = (body: object, link?: string) => ({ ok: true, headers: new Headers(link ? { Link: link } : {}), json: async () => body });
 
 beforeEach(() => {
   jira.mockReset();
-  confluence.mockReset();
+  confluence.mockReset().mockResolvedValue(response({ results: [] }));
 });
 
 it.each(['issues', 'comments'])('reports a partial Jira scan when the %s response is truncated', async (kind) => {
@@ -54,7 +54,7 @@ it('reports a partial Confluence scan when the pages response has a next cursor'
     .mockResolvedValueOnce(response({ results: [{ id: 'p1', createdAt }], _links: { next: '/pages?cursor=next' } }))
     .mockResolvedValueOnce(response({ results: [{ id: 'c1', version: { createdAt } }] }));
   expect(await scan('confluence-ledger')).toEqual({ scanned: 2, found: 2, partial: true });
-  expect(confluence).toHaveBeenCalledTimes(2);
+  expect(confluence).toHaveBeenCalledTimes(3);
 });
 
 it('scans Confluence footer comments across pages and replays them chronologically', async () => {
@@ -71,6 +71,49 @@ it('scans Confluence footer comments across pages and replays them chronological
   expect(vi.mocked(ingestPageComment).mock.calls.map(([comment]) => comment.id)).toEqual(['promise', 'reply']);
 });
 
+it('replays paginated and nested Confluence replies after the original promise', async () => {
+  const { ingestPageComment } = await import('../src/sources');
+  vi.mocked(ingestPageComment).mockClear();
+  const comment = (id: string, minutesAgo: number) => ({
+    id, version: { createdAt: new Date(Date.now() - minutesAgo * 60_000).toISOString() },
+  });
+  const promise = comment('100', 4);
+  const firstReply = comment('101', 3);
+  const secondReply = comment('102', 2);
+  const nestedReply = comment('103', 1);
+  confluence.mockImplementation(async (path: string) => {
+    if (path.startsWith('/wiki/api/v2/pages?')) return response({ results: [{ id: '9', createdAt: promise.version.createdAt }] });
+    if (path.includes('/pages/9/footer-comments?')) return response({ results: [promise] });
+    if (path.includes('/100/children?') && path.includes('cursor=second')) return response({ results: [secondReply] });
+    if (path.includes('/100/children?')) {
+      return response({ results: [firstReply] }, '</wiki/api/v2/footer-comments/100/children?cursor=second>; rel="next"');
+    }
+    if (path.includes('/101/children?')) return response({ results: [nestedReply] });
+    return response({ results: [] });
+  });
+
+  expect(await scan('confluence-ledger')).toEqual({ scanned: 5, found: 5, partial: false });
+  expect(vi.mocked(ingestPageComment).mock.calls.map(([item]) => item)).toEqual(
+    [promise, firstReply, secondReply, nestedReply].map((item) => ({ ...item, pageId: '9' })),
+  );
+});
+
+it('keeps replies from other threads when one Confluence thread is unavailable', async () => {
+  const { ingestPageComment } = await import('../src/sources');
+  vi.mocked(ingestPageComment).mockClear();
+  const createdAt = new Date(Date.now() - 60_000).toISOString();
+  confluence
+    .mockResolvedValueOnce(response({ results: [{ id: '9', createdAt }] }))
+    .mockResolvedValueOnce(response({ results: [
+      { id: '100', version: { createdAt } }, { id: '101', version: { createdAt } },
+    ] }))
+    .mockRejectedValueOnce(new Error('Thread unavailable'))
+    .mockResolvedValueOnce(response({ results: [{ id: '102', version: { createdAt } }] }));
+
+  expect(await scan('confluence-ledger')).toEqual({ scanned: 4, found: 4, partial: true });
+  expect(vi.mocked(ingestPageComment).mock.calls.map(([item]) => item.id)).toEqual(['100', '101', '102']);
+});
+
 it('keeps the first page and marks the scan partial when a later comment page fails', async () => {
   const createdAt = new Date(Date.now() - 60_000).toISOString();
   confluence
@@ -78,7 +121,7 @@ it('keeps the first page and marks the scan partial when a later comment page fa
     .mockResolvedValueOnce(response({ results: [{ id: 'c1', version: { createdAt } }], _links: { next: '/footer-comments?cursor=next' } }))
     .mockRejectedValueOnce(new Error('Confluence unavailable'));
   expect(await scan('confluence-ledger')).toEqual({ scanned: 2, found: 2, partial: true });
-  expect(confluence).toHaveBeenCalledTimes(3);
+  expect(confluence).toHaveBeenCalledTimes(4);
 });
 
 it('replays collected comments even if the next page stalls', async () => {
