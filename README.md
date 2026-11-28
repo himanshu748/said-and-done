@@ -2,6 +2,8 @@
 
 **Promises in Jira and Confluence get buried before anyone follows up.**
 
+[Try the promise ledger](https://said-and-done-walkthrough.vercel.app/) with sample Jira and Confluence follow-ups. Changes stay in your browser and reset when you reload.
+
 <img src="docs/screenshots/jira-ledger-real.png" width="640" alt="Said & Done ledger with open, overdue, and kept follow-ups">
 
 Said & Done gives a promise an owner and a due date, tracks replies, and sends

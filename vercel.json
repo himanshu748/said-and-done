@@ -1,0 +1,6 @@
+{
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npx --no-install vite build --config static/ui/vite.config.e2e.ts --base ./ --outDir ../../dist/walkthrough",
+  "outputDirectory": "dist/walkthrough"
+}
