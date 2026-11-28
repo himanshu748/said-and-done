@@ -40,7 +40,9 @@ account with admin access to a site running both Jira and Confluence.
 4. On the Confluence page, post a dated promise as a footer comment. Reply to
    that same thread as the comment author that the work is done. Check the
    page byline for **Kept**. Use **Scan last 30 days** in the Confluence app
-   if the initial comment has not appeared.
+   if the initial comment has not appeared. The scan also reads threaded
+   footer replies and reports partial results if it cannot read all threads
+   within its time budget.
 5. Record whether the install was fresh or reused, the installed version if
    visible, the source links, and the Jira and Confluence outcomes. The
    [dated native receipt](evidence/native-forge-2026-11-28.md) documents a
