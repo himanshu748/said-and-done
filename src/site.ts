@@ -171,7 +171,7 @@ export async function pageComments(as: As, pageId: string, deadline: number): Pr
     let cursor: string | null = null;
     try {
       while (Date.now() < deadline) {
-        const response = client(as).requestConfluence(pathFor(cursor)).then(async (res) => {
+        const response: Promise<{ items: ConfluenceComment[]; next: string | undefined }> = client(as).requestConfluence(pathFor(cursor)).then(async (res) => {
           const body = await json<{ results: ConfluenceComment[]; _links?: { next?: string } }>(res, 'page comments');
           const next = body._links?.next ?? res.headers.get('Link')?.match(/<([^>]+)>\s*;\s*rel=(?:"next"|next)(?:\s*[,;]|\s*$)/i)?.[1];
           return { items: body.results, next };
