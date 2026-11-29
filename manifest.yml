@@ -53,6 +53,72 @@ modules:
       resource: ui
       resolver:
         function: ui-resolver
+  rovo:agent:
+    - key: promise-keeper
+      name: Promise Keeper
+      description: Answers who promised what, what is overdue and what was kept from the read-only ledger.
+      prompt: resource:agent-prompts;promise-keeper.md
+      conversationStarters:
+        - Which promises are overdue?
+        - What did Ana promise me?
+        - What was kept this week?
+      actions:
+        - list-promises
+        - promise-stats
+        - promises-for-item
+
+  action:
+    - key: list-promises
+      name: List promises
+      function: list-promises-fn
+      actionVerb: GET
+      description: Read-only. Lists visible tracked follow-ups with promise text, owner, status, due time, timing and source. At most 25 results.
+      inputs:
+        status:
+          title: Status
+          type: string
+          required: false
+          description: Optional status filter. One of open, slipping, kept or dropped.
+        owner:
+          title: Owner
+          type: string
+          required: false
+          description: Optional owner accountId or display-name substring.
+        timing:
+          title: Timing
+          type: string
+          required: false
+          description: Optional timing filter. One of overdue, today, soon, later or undated.
+    - key: promise-stats
+      name: Promise statistics
+      function: promise-stats-fn
+      actionVerb: GET
+      description: Read-only. Returns ledger counts for open, overdue, due this week, kept and dropped promises visible to the user.
+    - key: promises-for-item
+      name: Promises for item
+      function: promises-for-item-fn
+      actionVerb: GET
+      description: Read-only. Lists visible tracked follow-ups for one Jira issue or Confluence page.
+      inputs:
+        product:
+          title: Product
+          type: string
+          required: true
+          description: The source product. Either jira or confluence.
+        containerId:
+          title: Issue or page
+          type: string
+          required: true
+          description: Jira issue key or id, or Confluence page id.
+
+  rovo:mcp:
+    - key: promise-keeper-mcp
+      name: Promise Keeper
+      tools:
+        - list-promises
+        - promise-stats
+        - promises-for-item
+
   trigger:
     - key: jira-comment-trigger
       function: on-jira-comment
@@ -83,7 +149,15 @@ modules:
     - key: reminders
       handler: index.sendReminders
       timeoutSeconds: 120
+    - key: list-promises-fn
+      handler: index.listPromises
+    - key: promise-stats-fn
+      handler: index.promiseStats
+    - key: promises-for-item-fn
+      handler: index.promisesForItem
 
 resources:
   - key: ui
     path: static/ui/dist
+  - key: agent-prompts
+    path: prompts

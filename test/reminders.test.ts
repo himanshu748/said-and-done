@@ -11,6 +11,7 @@ const { listFollowUps, getFollowUp, saveFollowUp, addJiraComment } = vi.hoisted(
 vi.mock('../src/store', () => ({ listFollowUps, getFollowUp, saveFollowUp }));
 vi.mock('../src/site', () => ({ addJiraComment }));
 vi.mock('../src/resolver', () => ({ handler: {} }));
+vi.mock('../src/agent', () => ({ listPromises: vi.fn(), promiseStats: vi.fn(), promisesForItem: vi.fn() }));
 
 const { sendReminders } = await import('../src/index');
 const now = Date.UTC(2026, 10, 24, 12);
