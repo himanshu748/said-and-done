@@ -4,6 +4,7 @@
  *        empty=1 starts with no promises      theme=dark
  * Calls are recorded on window.__sdCalls and router navigations on window.__sdNav.
  */
+import { dayInZone, endOfDayInZone, parseDue } from '../../../src/core/dates';
 import type { FollowUp } from '../../../src/core/ledger';
 
 declare global {
@@ -18,12 +19,13 @@ declare global {
 const params = new URLSearchParams(window.location.search);
 const moduleKey = params.get('module') ?? 'jira-ledger';
 const NOW = Date.UTC(2026, 10, 25, 10);
-const day = (d: number) => Date.UTC(2026, 10, 25 + d, 23, 59, 59, 999);
-const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const ndaCreatedAt = Date.UTC(2026, 10, 20, 10);
 const lead = { accountId: 'a-legal', name: 'Legal lead' };
 const design = { accountId: 'a-design', name: 'Design lead' };
 
-function item(id: string, action: string, quote: string, offset: number | null, extra: Partial<FollowUp> = {}): FollowUp {
+function item(id: string, action: string, quote: string, extra: Partial<FollowUp> = {}): FollowUp {
+  const createdAt = extra.createdAt ?? NOW - 86_400_000;
+  const due = parseDue(quote, dayInZone(new Date(createdAt), 'UTC'));
   return {
     id,
     fingerprint: id,
@@ -32,13 +34,13 @@ function item(id: string, action: string, quote: string, offset: number | null, 
     owner: lead,
     author: lead,
     confidence: 'high',
-    due: offset === null ? null : { day: iso(day(offset)), phrase: 'by Friday', precision: 'day', at: day(offset) },
+    due: due && { ...due, at: endOfDayInZone(due.day, 'UTC') },
     source: { product: 'jira', kind: 'comment', containerId: '10001', containerKey: 'LEO-4', title: 'Vendor MSA renewal', itemId: '2000' + id, url: '/browse/LEO-4' },
     status: 'open',
-    createdAt: NOW - 86_400_000,
-    updatedAt: NOW - 86_400_000,
+    createdAt,
+    updatedAt: createdAt,
     nudges: [],
-    history: [{ at: NOW - 86_400_000, what: 'Promise found' }],
+    history: [{ at: createdAt, what: 'Promise found' }],
     ...extra,
   };
 }
@@ -47,11 +49,11 @@ let items: FollowUp[] =
   params.get('empty') === '1'
     ? []
     : [
-        item('1', 'send the redlined MSA', "I'll send the redlined MSA by Friday.", -1),
-        item('2', 'share the final banner set', 'I will share the final banner set tomorrow', 0, { owner: design, author: design }),
-        item('3', 'book the review session', "I'll book the review session next week", 6, { confidence: 'medium' }),
-        item('4', 'update the checklist', "I'll update the checklist.", null),
-        item('5', 'file the signed NDA', "I'll file the signed NDA by Monday", -3, { status: 'kept', history: [{ at: NOW - 3e8, what: 'Promise found' }, { at: NOW - 2e8, what: 'Kept — Legal lead replied' }] }),
+        item('1', 'send the redlined MSA', "I'll send the redlined MSA by Tuesday."),
+        item('2', 'share the final banner set', 'I will share the final banner set tomorrow', { owner: design, author: design }),
+        item('3', 'book the review session', "I'll book the review session next Tuesday", { confidence: 'medium' }),
+        item('4', 'update the checklist', "I'll update the checklist."),
+        item('5', 'file the signed NDA', "I'll file the signed NDA by Monday", { createdAt: ndaCreatedAt, status: 'kept', history: [{ at: ndaCreatedAt, what: 'Promise found' }, { at: NOW - 2e8, what: 'Kept — Legal lead replied' }] }),
       ];
 
 window.__sdCalls = [];
@@ -90,7 +92,7 @@ export async function invoke(name: string, payload?: Record<string, unknown>): P
     return next;
   }
   if (name === 'scan') {
-    items = [...items, item('9', 'send the onboarding pack', "I'll send the onboarding pack by Dec 3", 8)];
+    items = [...items, item('9', 'send the onboarding pack', "I'll send the onboarding pack by Dec 3")];
     return { scanned: 12, found: 1, partial: params.get('partialScan') === '1' };
   }
   throw new Error(`unknown ${name}`);
