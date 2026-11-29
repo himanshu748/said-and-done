@@ -19,6 +19,10 @@ test('ledger groups open promises by deadline and settles one', async ({ page })
   await expect(overdue.getByRole('heading', { name: 'send the redlined MSA' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'No date given' })).toContainText('update the checklist');
   await expect(page.getByText('soft promise')).toBeVisible();
+  const banner = page.getByRole('listitem').filter({ hasText: 'share the final banner set' });
+  await expect(banner).toContainText('due in 14h · “tomorrow”');
+  const review = page.getByRole('listitem').filter({ hasText: 'book the review session' });
+  await expect(review).toContainText('due in 6d 14h · “next Tuesday”');
 
   const card = page.getByRole('listitem').filter({ hasText: 'send the redlined MSA' });
   await card.getByRole('button', { name: 'Mark kept' }).click();
