@@ -236,11 +236,15 @@ function Timeline({ items, now, onChange, grouped, compact = false }: { items: F
 const STATUS_TEXT: Record<Status, string> = { open: 'Open', slipping: 'Slipping', kept: 'Kept', dropped: 'Dropped' };
 
 function relative(due: number, now: number): string {
-  const d = Math.round((due - now) / 86_400_000);
-  if (due < now) return `${Math.max(1, Math.ceil((now - due) / 86_400_000))}d late`;
-  if (d === 0) return 'due today';
-  if (d === 1) return 'tomorrow';
-  return `in ${d} days`;
+  if (due === now) return 'due now';
+  const elapsedHours = Math.abs(due - now) / 3_600_000;
+  const hours = Math.round(elapsedHours);
+  let duration = elapsedHours < 1 ? '<1h' : `${hours}h`;
+  if (hours >= 24) {
+    const remainder = hours % 24;
+    duration = `${Math.floor(hours / 24)}d${remainder ? ` ${remainder}h` : ''}`;
+  }
+  return due < now ? `${duration} late` : `due in ${duration}`;
 }
 
 function Card({ f, now, i, onChange, compact }: { f: FollowUp; now: number; i: number; onChange: (f: FollowUp) => void; compact: boolean }) {
