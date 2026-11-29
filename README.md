@@ -17,6 +17,10 @@ Forge listens for Jira and Confluence changes, stores follow-ups in Forge KVS,
 and runs scheduled reminders. The Jira issue panel, Confluence byline, and
 ledger show the same state. Detection uses the text and dates on the site.
 
+## Rovo agent and MCP
+
+Promise Keeper is a read-only Rovo agent for the ledger. It can list visible promises, summarize ledger counts and inspect one Jira issue or Confluence page. The same three actions are exposed as MCP tools. It has no write actions. It has not yet been verified on a live Atlassian site.
+
 ## Try the native judge build
 
 Use the signed **Said & Done (judge build)** install link in the
