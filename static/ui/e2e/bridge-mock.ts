@@ -75,14 +75,15 @@ export async function invoke(name: string, payload?: Record<string, unknown>): P
     if (params.get('holdScanRefresh') === '1' && window.__sdCalls?.some((call) => call.name === 'scan')) {
       while (!window.__sdAllowScanRefresh) await new Promise((resolve) => setTimeout(resolve, 20));
     }
-    return { product: moduleKey.startsWith('confluence') ? 'confluence' : 'jira', now: NOW, viewer: 'a-legal', scoped: !moduleKey.endsWith('ledger'), items, stats: stats() };
+    const now = params.has('advanceLedgerClock') && (window.__sdCalls?.filter((call) => call.name === 'list').length ?? 0) > 1 ? NOW + 2000 : NOW;
+    return { product: moduleKey.startsWith('confluence') ? 'confluence' : 'jira', now, viewer: 'a-legal', scoped: !moduleKey.endsWith('ledger'), items, stats: stats() };
   }
   if (name === 'setStatus' || name === 'setDue') {
     const f = items.find((x) => x.id === payload?.['id']);
     if (!f) throw new Error('missing');
     const next: FollowUp =
       name === 'setStatus'
-        ? { ...f, status: payload?.['status'] as FollowUp['status'], history: [...f.history, { at: NOW, what: `${String(payload?.['status'])} by Legal lead` }] }
+        ? { ...f, updatedAt: NOW + 1000, status: payload?.['status'] as FollowUp['status'], history: [...f.history, { at: NOW + 1000, what: `${String(payload?.['status'])} by Legal lead` }] }
         : { ...f, due: { day: String(payload?.['day']), phrase: 'set by hand', precision: 'day', at: Date.parse(`${String(payload?.['day'])}T23:59:59Z`) } };
     items = items.map((x) => (x.id === f.id ? next : x));
     return next;
