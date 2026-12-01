@@ -217,7 +217,7 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
           {owner && !data.scoped && data.viewer && <OwnerDelta
             key={JSON.stringify([siteUrl, data.viewer, data.product, selectedOwner])}
             scope={JSON.stringify([siteUrl, data.viewer, data.product])}
-            items={data.items} owner={owner} now={now} />}
+            items={data.items} owner={owner} />}
           {owner && counted(shown).length === 0 && (
             <p className="none">No promises match these filters for {owner.name}.</p>
           )}

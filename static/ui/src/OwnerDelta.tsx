@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { FollowUp, Person } from '@core/ledger';
-import { open } from './bridge';
+import { loadLedger, open } from './bridge';
 
-export function OwnerDelta({ items, owner, now, scope }: { items: FollowUp[]; owner: Person; now: number; scope: string }) {
+export function OwnerDelta({ items, owner, scope }: { items: FollowUp[]; owner: Person; scope: string }) {
   const storageKey = `said-done:handoff:${scope}:${owner.accountId}`;
   const [since, setSince] = useState<number | null>(() => {
     try {
@@ -12,6 +12,8 @@ export function OwnerDelta({ items, owner, now, scope }: { items: FollowUp[]; ow
       return null;
     }
   });
+  const [recording, setRecording] = useState(false);
+  const [recordError, setRecordError] = useState(false);
   const changes = since === null ? [] : items.filter((item) =>
     item.owner.accountId === owner.accountId && !item.dismissed &&
     (item.createdAt > since || item.updatedAt > since || item.history.some((event) => event.at > since)));
@@ -30,10 +32,21 @@ export function OwnerDelta({ items, owner, now, scope }: { items: FollowUp[]; ow
           </li>)}
         </ul>}
       </>}
-      <button className="btn btn--ghost" type="button" onClick={() => {
-        const at = Math.max(now, ...items.filter((item) => item.owner.accountId === owner.accountId).map((item) => item.updatedAt));
-        try { localStorage.setItem(storageKey, String(at)); } catch { /* session-only */ }
-        setSince(at);
+      {recordError && <p role="alert">Could not record the handoff. Try again.</p>}
+      <button className="btn btn--ghost" type="button" disabled={recording} onClick={async () => {
+        setRecording(true);
+        setRecordError(false);
+        try {
+          const ledger = await loadLedger();
+          const at = ledger.items.reduce((latest, item) =>
+            item.owner.accountId === owner.accountId ? Math.max(latest, item.updatedAt) : latest, ledger.now);
+          try { localStorage.setItem(storageKey, String(at)); } catch { /* session-only */ }
+          setSince(at);
+        } catch {
+          setRecordError(true);
+        } finally {
+          setRecording(false);
+        }
       }}>Record owner handoff</button>
     </section>
   );

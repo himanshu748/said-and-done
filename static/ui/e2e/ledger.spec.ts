@@ -125,6 +125,14 @@ for (const width of [1280, 390]) {
   });
 }
 
+test('records the handoff against a fresh server cutoff rather than the initial load', async ({ page }) => {
+  await page.goto('/?advanceLedgerClock=1');
+  await page.getByRole('combobox', { name: 'Owner' }).selectOption('a-legal');
+  const delta = page.getByRole('region', { name: 'Changes since last owner handoff' });
+  await delta.getByRole('button', { name: 'Record owner handoff' }).click();
+  await expect(delta.locator('time')).toHaveAttribute('datetime', '2026-11-25T10:00:02.000Z');
+});
+
 test('creates a shareable handoff from the open promises matching the current filters', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
