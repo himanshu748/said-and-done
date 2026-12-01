@@ -21,7 +21,7 @@ ledger show the same state. Detection uses the text and dates on the site.
 
 ## Rovo agent and MCP
 
-Promise Keeper is a read-only Rovo agent for the ledger. It can list visible promises, summarize ledger counts and inspect one Jira issue or Confluence page. The same three actions are exposed as MCP tools. It has no write actions. It has not yet been verified on a live Atlassian site.
+Promise Keeper is a read-only Rovo agent for the ledger. It can list visible promises, summarize ledger counts, inspect one Jira issue or Confluence page, and return an open handoff queue for one exact account ID via `owner-queue`. The queue excludes other owners even when their display names match. The same actions are exposed as MCP tools. The new action has not been verified on a live Atlassian site.
 
 ## Try the native judge build
 

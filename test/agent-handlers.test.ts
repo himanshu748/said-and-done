@@ -18,7 +18,7 @@ vi.mock('../src/site', () => ({
   visiblePageIds: mocks.visiblePageIds,
 }));
 
-const { listPromises, promiseStats, promisesForItem } = await import('../src/agent');
+const { listPromises, promiseStats, promisesForItem, ownerQueue } = await import('../src/agent');
 const NOW = Date.UTC(2026, 10, 27, 12);
 
 function make(id: string, containerId = '10001', containerKey = 'ABC-1'): FollowUp {
@@ -63,6 +63,23 @@ describe('agent action handlers', () => {
     expect(result).toMatchObject({ total: 1, count: 1 });
     expect((result as { promises: { id: string }[] }).promises.map((f) => f.id)).toEqual(['visible']);
     expect(mocks.visibleIssueIds).toHaveBeenCalledExactlyOnceWith(['10001', '10002']);
+  });
+
+  it('returns only visible open and slipping promises for an exact account ID', async () => {
+    const wanted = make('wanted');
+    mocks.listFollowUps.mockResolvedValue([
+      wanted, { ...make('slipping'), status: 'slipping' },
+      { ...make('same-name'), owner: { ...wanted.owner, accountId: 'acct-2' } },
+      { ...make('closed'), status: 'kept' },
+      { ...make('dismissed'), dismissed: true },
+      make('hidden', '10002'),
+    ]);
+    const result = await ownerQueue({ accountId: 'acct-1' });
+    expect(result).toMatchObject({ total: 2, count: 2 });
+    expect((result as { promises: { id: string }[] }).promises.map(({ id }) => id).sort()).toEqual(['slipping', 'wanted']);
+    expect(await ownerQueue({ accountId: 'Ana Example' })).toMatchObject({ total: 0 });
+    mocks.visibleIssueIds.mockRejectedValue(new Error('jira unavailable'));
+    expect(await ownerQueue({ accountId: 'acct-1' })).toMatchObject({ error: 'visibility_unavailable' });
   });
 
   it('rejects an unknown filter before reading the store', async () => {

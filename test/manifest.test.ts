@@ -39,7 +39,7 @@ const root = join(import.meta.dirname, '..');
 const manifest = parse(readFileSync(join(root, 'manifest.yml'), 'utf8')) as Manifest;
 const mod = (name: string) => manifest.modules[name] ?? [];
 const keys = (name: string) => mod(name).map((m) => m.key as string);
-const ACTION_KEYS = ['list-promises', 'promise-stats', 'promises-for-item'];
+const ACTION_KEYS = ['list-promises', 'promise-stats', 'promises-for-item', 'owner-queue'];
 
 describe('Rovo manifest contract', () => {
   it('declares the Promise Keeper agent and exposes the same read-only actions through MCP', () => {
@@ -66,7 +66,7 @@ describe('Rovo manifest contract', () => {
 
   it('maps the action functions to handlers actually exported by src/index.ts', async () => {
     const index = await import('../src/index') as unknown as Record<string, unknown>;
-    const wanted = new Set(['list-promises-fn', 'promise-stats-fn', 'promises-for-item-fn']);
+    const wanted = new Set(['list-promises-fn', 'promise-stats-fn', 'promises-for-item-fn', 'owner-queue-fn']);
     for (const fn of mod('function').filter((m) => wanted.has(m.key as string))) {
       const handler = fn.handler as string;
       expect(handler.startsWith('index.')).toBe(true);
