@@ -114,13 +114,20 @@ function Loading() {
 function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRefresh, scanBlocked }: { data: Ledger; siteUrl: string | undefined; onChange: (f: FollowUp) => void; onScan: () => void; scanning: string | null; error: string | null; retryRefresh?: (() => void) | undefined; scanBlocked: boolean }) {
   const [filter, setFilter] = useState<Filter>('live');
   const [query, setQuery] = useState('');
+  const [owner, setOwner] = useState('');
   const now = data.now;
   const s = useMemo(() => stats(data.items, now), [data, now]);
   const where = data.product === 'jira' ? 'Jira comments' : 'Confluence pages and comments';
+  const owners = useMemo(() => {
+    const people = new Map(counted(data.items).map((item) => [item.owner.accountId, item.owner.name]));
+    return [...people].sort(([aId, a], [bId, b]) => a.localeCompare(b) || aId.localeCompare(bId));
+  }, [data.items]);
+  const selectedOwner = owners.some(([id]) => id === owner) ? owner : '';
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     return data.items.filter((f) => {
+      if (selectedOwner && f.owner.accountId !== selectedOwner) return false;
       if (filter === 'live' && !live(f)) return false;
       if (filter === 'mine' && !(live(f) && f.owner.accountId === data.viewer)) return false;
       if (filter === 'overdue' && !(live(f) && timing(f, now) === 'overdue')) return false;
@@ -129,7 +136,7 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
       if (!q) return true;
       return [f.action, f.quote, f.owner.name, f.source.containerKey, f.source.title].some((x) => x.toLowerCase().includes(q));
     });
-  }, [data.items, data.viewer, filter, query, now]);
+  }, [data.items, data.viewer, filter, query, now, selectedOwner]);
 
   const tabs: { key: Filter; label: string; n: number }[] = [
     { key: 'live', label: 'Open', n: s.open },
@@ -188,6 +195,13 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
               <span className="sr-only">Search promises</span>
               <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
               <input type="search" placeholder="Search people, issues, words" value={query} onChange={(e) => setQuery(e.target.value)} />
+            </label>
+            <label className="owner-filter">
+              Owner
+              <select value={selectedOwner} onChange={(event) => setOwner(event.target.value)}>
+                <option value="">All owners</option>
+                {owners.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
             </label>
           </div>
           <Handoff items={counted(shown).filter(live)} siteUrl={siteUrl} now={now} />

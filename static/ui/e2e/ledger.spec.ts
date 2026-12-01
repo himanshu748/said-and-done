@@ -124,6 +124,19 @@ test('creates a shareable handoff from the open promises matching the current fi
   await expect(draft).toHaveCount(0);
 });
 
+test('owner queues apply an exact paper trail to both the ledger and handoff', async ({ page }) => {
+  await page.goto('/');
+  const owner = page.getByRole('combobox', { name: 'Owner' });
+  await owner.selectOption({ label: 'Legal lead' });
+  await expect(page.getByRole('heading', { name: 'send the redlined MSA' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'share the final banner set' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Prepare handoff' }).click();
+  await expect(page.getByRole('textbox', { name: 'Handoff draft' })).toHaveValue(/Legal lead: send the redlined MSA/);
+  await expect(page.getByRole('textbox', { name: 'Handoff draft' })).not.toHaveValue(/share the final banner set/);
+  await owner.selectOption('');
+  await expect(page.getByRole('heading', { name: 'share the final banner set' })).toBeVisible();
+});
+
 test('selects the handoff text if the clipboard is blocked', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
