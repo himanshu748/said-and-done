@@ -1,4 +1,4 @@
-import { listContainerForAgent, listForAgent, statsForAgent, type AgentListResult } from './core/agentView';
+import { listContainerForAgent, listForAgent, ownerQueueForAgent, statsForAgent, type AgentListResult } from './core/agentView';
 import type { FollowUp, Stats, Status, Timing } from './core/ledger';
 import { visibleIssueIds, visiblePageIds } from './site';
 import { listFollowUps, listForContainer } from './store';
@@ -96,9 +96,7 @@ export function createOwnerQueueHandler(deps: AgentDeps) {
     if (!accountId) return invalid();
     const read = await readVisible(deps, deps.listAll);
     if (!read.ok) return read.result;
-    return listForAgent(read.items.filter((item) =>
-      item.owner.accountId === accountId && (item.status === 'open' || item.status === 'slipping'),
-    ), {}, deps.now());
+    return ownerQueueForAgent(read.items, accountId, deps.now());
   };
 }
 

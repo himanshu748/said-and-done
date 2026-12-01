@@ -1,5 +1,25 @@
 import { expect, test } from '@playwright/test';
 
+test('same-name owners get only the promises for their exact account ID', async ({ page }, info) => {
+  await page.goto('/');
+  const demo = page.getByRole('region', { name: 'Same name, separate owner queues' });
+  const legal = demo.getByRole('region', { name: 'a-legal' });
+  const design = demo.getByRole('region', { name: 'a-design' });
+  await expect(legal).toContainText('Alex Chen · a-legal');
+  await expect(legal).toContainText('Jira · LEO-4');
+  await expect(legal).toContainText('review the renewal clause');
+  await expect(legal).not.toContainText('upload the launch artwork');
+  await expect(design).toContainText('Alex Chen · a-design');
+  await expect(design).toContainText('Confluence · DESIGN-42');
+  await expect(design).toContainText('upload the launch artwork');
+  await expect(design).not.toContainText('review the renewal clause');
+  await expect(legal.getByRole('article')).toHaveCount(1);
+  await expect(design.getByRole('article')).toHaveCount(1);
+  await demo.screenshot({ path: process.env.FEATURE_SCREENSHOTS
+    ? `${process.env.FEATURE_SCREENSHOTS}/said-and-done-owner-disambiguation.png`
+    : info.outputPath('owner-queues.png') });
+});
+
 for (const [stage, message] of [['context', 'Could not load the Atlassian context'], ['list', 'Could not load promises']] as const) {
   test(`recovers when ${stage} fails on startup`, async ({ page }) => {
     await page.goto(`/?startupError=${stage}`);
