@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { stats, timing, type FollowUp, type Status, type Timing } from '@core/ledger';
+import { stats, timing, type FollowUp, type Person, type Status, type Timing } from '@core/ledger';
 import { formatDay } from '@core/reminder';
 import { dismiss, getContext, loadLedger, open, scan, setDue, setStatus, type Context, type Ledger } from './bridge';
 import { Handoff } from './Handoff';
@@ -114,15 +114,16 @@ function Loading() {
 function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRefresh, scanBlocked }: { data: Ledger; siteUrl: string | undefined; onChange: (f: FollowUp) => void; onScan: () => void; scanning: string | null; error: string | null; retryRefresh?: (() => void) | undefined; scanBlocked: boolean }) {
   const [filter, setFilter] = useState<Filter>('live');
   const [query, setQuery] = useState('');
-  const [owner, setOwner] = useState('');
+  const [owner, setOwner] = useState<Person | undefined>();
   const now = data.now;
   const s = useMemo(() => stats(data.items, now), [data, now]);
   const where = data.product === 'jira' ? 'Jira comments' : 'Confluence pages and comments';
   const owners = useMemo(() => {
     const people = new Map(counted(data.items).map((item) => [item.owner.accountId, item.owner.name]));
+    if (owner && !people.has(owner.accountId)) people.set(owner.accountId, owner.name);
     return [...people].sort(([aId, a], [bId, b]) => a.localeCompare(b) || aId.localeCompare(bId));
-  }, [data.items]);
-  const selectedOwner = owners.some(([id]) => id === owner) ? owner : '';
+  }, [data.items, owner]);
+  const selectedOwner = owner?.accountId ?? '';
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -178,7 +179,7 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
         <KeptRing pct={s.keptOnTime} kept={s.kept} i={3} />
       </section>
 
-      {data.items.length === 0 ? (
+      {data.items.length === 0 && !owner ? (
         <Empty product={data.product} onScan={onScan} scanInProgress={scanBlocked} />
       ) : (
         <>
@@ -198,14 +199,22 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
             </label>
             <label className="owner-filter">
               Owner
-              <select value={selectedOwner} onChange={(event) => setOwner(event.target.value)}>
+              <select value={selectedOwner} onChange={(event) => {
+                const person = owners.find(([id]) => id === event.target.value);
+                setOwner(person && { accountId: person[0], name: person[1] });
+              }}>
                 <option value="">All owners</option>
                 {owners.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
               </select>
             </label>
           </div>
           <Handoff items={counted(shown).filter(live)} siteUrl={siteUrl} now={now} />
-          <Timeline items={shown} now={now} onChange={onChange} grouped={filter === 'live' || filter === 'mine' || filter === 'overdue'} />
+          {owner && counted(shown).length === 0 && (
+            <p className="none">No promises match these filters for {owner.name}.</p>
+          )}
+          {(shown.length > 0 || !owner) && (
+            <Timeline items={shown} now={now} onChange={onChange} grouped={filter === 'live' || filter === 'mine' || filter === 'overdue'} />
+          )}
         </>
       )}
       <footer className="foot">Detection runs inside your Atlassian site. No text leaves it.</footer>

@@ -137,6 +137,22 @@ test('owner queues apply an exact paper trail to both the ledger and handoff', a
   await expect(page.getByRole('heading', { name: 'share the final banner set' })).toBeVisible();
 });
 
+test('keeps an empty owner queue after its last promise is dismissed', async ({ page }) => {
+  await page.goto('/');
+  const owner = page.getByRole('combobox', { name: 'Owner' });
+  await owner.selectOption({ label: 'Design lead' });
+  const card = page.getByRole('listitem').filter({ hasText: 'share the final banner set' });
+  await card.getByRole('button', { name: 'Not a promise' }).click();
+  await expect(card).toContainText('Hidden as not a promise');
+  await expect(owner).toHaveValue('a-design');
+  await expect(page.getByText('No promises match these filters for Design lead.')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'send the redlined MSA' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Prepare handoff' })).toBeDisabled();
+  await card.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByRole('button', { name: 'Prepare handoff' })).toBeEnabled();
+  await expect(owner).toHaveValue('a-design');
+});
+
 test('selects the handoff text if the clipboard is blocked', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });
