@@ -79,6 +79,21 @@ test('both scan buttons stay disabled until the refreshed ledger arrives', async
   await expect(scanButtons).toBeEnabled();
 });
 
+test('a failed ledger refresh after scanning can recover without scanning again', async ({ page }) => {
+  await page.goto('/?empty=1&failScanRefresh=1');
+  const scan = page.getByRole('button', { name: 'Scan last 30 days' }).first();
+  await scan.click();
+  await expect(page.getByRole('alert')).toContainText('The list still shows the previous results');
+  await expect(page.getByRole('status')).not.toContainText('found 1 new promise');
+  await expect(scan).toBeDisabled();
+  await page.evaluate(() => { window.__sdAllowScanRefresh = true; });
+  await page.getByRole('button', { name: 'Refresh ledger' }).click();
+  await expect(page.getByRole('heading', { name: 'send the onboarding pack' })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('found 1 new promise');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__sdCalls?.filter(({ name }) => name === 'scan').length)).toBe(1);
+});
+
 test('mine shows only the viewer\'s promises', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('tab', { name: /Mine/ }).click();

@@ -23,18 +23,10 @@ export function App() {
   const [data, setData] = useState<Ledger | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [scanning, setScanning] = useState<string | null>(null);
+  const [pendingSummary, setPendingSummary] = useState<string | null>(null);
   // Hidden here keep their Undo row until the page is left; the rest stay out of sight.
   const [undoable, setUndoable] = useState<ReadonlySet<string>>(new Set());
   const startupAttempt = useRef(0);
-
-  const refresh = useCallback(async () => {
-    try {
-      setData(await loadLedger());
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  }, []);
 
   const start = useCallback(async () => {
     const attempt = ++startupAttempt.current;
@@ -55,19 +47,37 @@ export function App() {
     return () => { startupAttempt.current++; };
   }, [start]);
 
+  const busy = scanning === SCAN_IN_PROGRESS;
+  const refreshAfterScan = async (summary: string) => {
+    try {
+      setData(await loadLedger());
+      setPendingSummary(null);
+      setScanning(summary);
+    } catch {
+      setPendingSummary(summary);
+      setScanning(null);
+      setError('The scan finished, but the ledger could not refresh. The list still shows the previous results.');
+    }
+  };
   const onScan = async () => {
-    if (scanning === SCAN_IN_PROGRESS) return;
+    if (busy || pendingSummary) return;
+    setError(null);
     setScanning(SCAN_IN_PROGRESS);
     try {
       const r = await scan();
-      await refresh();
       const read = `Read ${r.scanned} ${r.scanned === 1 ? 'item' : 'items'}`;
       const summary = r.found ? `${read}, found ${r.found} new ${r.found === 1 ? 'promise' : 'promises'}.` : `${read}. No new promises in those items.`;
-      setScanning(r.partial ? `Scan incomplete. ${summary}` : summary);
+      await refreshAfterScan(r.partial ? `Scan incomplete. ${summary}` : summary);
     } catch (e) {
       setScanning(null);
       setError(e instanceof Error ? e.message : String(e));
     }
+  };
+  const retryRefresh = () => {
+    if (busy || !pendingSummary) return;
+    setError(null);
+    setScanning(SCAN_IN_PROGRESS);
+    void refreshAfterScan(pendingSummary);
   };
 
   const replace = (f: FollowUp) => {
@@ -84,7 +94,8 @@ export function App() {
   );
   if (!shownData || !context) return <Loading />;
   return context.moduleKey.endsWith('ledger') ? (
-    <LedgerView data={shownData} siteUrl={context.siteUrl} onChange={replace} onScan={onScan} scanning={scanning} error={error} />
+    <LedgerView data={shownData} siteUrl={context.siteUrl} onChange={replace} onScan={onScan} scanning={scanning}
+      error={error} retryRefresh={pendingSummary && !busy ? retryRefresh : undefined} scanBlocked={busy || Boolean(pendingSummary)} />
   ) : (
     <PanelView data={shownData} onChange={replace} />
   );
@@ -100,13 +111,12 @@ function Loading() {
   );
 }
 
-function LedgerView({ data, siteUrl, onChange, onScan, scanning, error }: { data: Ledger; siteUrl: string | undefined; onChange: (f: FollowUp) => void; onScan: () => void; scanning: string | null; error: string | null }) {
+function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRefresh, scanBlocked }: { data: Ledger; siteUrl: string | undefined; onChange: (f: FollowUp) => void; onScan: () => void; scanning: string | null; error: string | null; retryRefresh?: (() => void) | undefined; scanBlocked: boolean }) {
   const [filter, setFilter] = useState<Filter>('live');
   const [query, setQuery] = useState('');
   const now = data.now;
   const s = useMemo(() => stats(data.items, now), [data, now]);
   const where = data.product === 'jira' ? 'Jira comments' : 'Confluence pages and comments';
-  const scanInProgress = scanning === SCAN_IN_PROGRESS;
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -143,7 +153,7 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error }: { data
           <p className="hero__lede">Promises written in {where} become follow-ups with an owner and a date. Reminders land in the same thread a day before.</p>
         </div>
         <div className="hero__actions">
-          <button className="btn btn--primary" type="button" onClick={onScan} disabled={scanInProgress}>
+          <button className="btn btn--primary" type="button" onClick={onScan} disabled={scanBlocked}>
             <span className="btn__dot" aria-hidden="true" />
             Scan last 30 days
           </button>
@@ -152,6 +162,7 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error }: { data
       </header>
 
       {error && <p className="notice notice--error" role="alert">{error}</p>}
+      {retryRefresh && <button className="btn" type="button" onClick={retryRefresh}>Refresh ledger</button>}
 
       <section className="stats" aria-label="Summary">
         <StatTile label="Open" value={s.open} tone="ink" i={0} />
@@ -161,7 +172,7 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error }: { data
       </section>
 
       {data.items.length === 0 ? (
-        <Empty product={data.product} onScan={onScan} scanInProgress={scanInProgress} />
+        <Empty product={data.product} onScan={onScan} scanInProgress={scanBlocked} />
       ) : (
         <>
           <div className="toolbar">

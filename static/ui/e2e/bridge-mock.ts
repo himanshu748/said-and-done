@@ -69,6 +69,9 @@ export async function invoke(name: string, payload?: Record<string, unknown>): P
   await new Promise((r) => setTimeout(r, 30));
   if (name === 'list') {
     if (params.get('startupError') === 'list' && !window.__sdAllowStartup) throw new Error('Could not load promises');
+    if (params.get('failScanRefresh') === '1' && !window.__sdAllowScanRefresh && window.__sdCalls?.some((call) => call.name === 'scan')) {
+      throw new Error('Could not load promises after scanning');
+    }
     if (params.get('holdScanRefresh') === '1' && window.__sdCalls?.some((call) => call.name === 'scan')) {
       while (!window.__sdAllowScanRefresh) await new Promise((resolve) => setTimeout(resolve, 20));
     }
