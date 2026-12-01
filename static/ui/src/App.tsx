@@ -3,6 +3,7 @@ import { stats, timing, type FollowUp, type Person, type Status, type Timing } f
 import { formatDay } from '@core/reminder';
 import { dismiss, getContext, loadLedger, open, scan, setDue, setStatus, type Context, type Ledger } from './bridge';
 import { Handoff } from './Handoff';
+import { OwnerDelta } from './OwnerDelta';
 
 type Filter = 'live' | 'mine' | 'overdue' | 'kept' | 'dropped' | 'all';
 
@@ -213,6 +214,10 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
             </label>
           </div>
           <Handoff items={counted(shown).filter(live)} siteUrl={siteUrl} now={now} />
+          {owner && !data.scoped && data.viewer && <OwnerDelta
+            key={JSON.stringify([siteUrl, data.viewer, data.product, selectedOwner])}
+            scope={JSON.stringify([siteUrl, data.viewer, data.product])}
+            items={data.items} owner={owner} now={now} />}
           {owner && counted(shown).length === 0 && (
             <p className="none">No promises match these filters for {owner.name}.</p>
           )}

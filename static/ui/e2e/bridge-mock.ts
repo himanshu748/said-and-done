@@ -82,7 +82,7 @@ export async function invoke(name: string, payload?: Record<string, unknown>): P
     if (!f) throw new Error('missing');
     const next: FollowUp =
       name === 'setStatus'
-        ? { ...f, status: payload?.['status'] as FollowUp['status'], history: [...f.history, { at: NOW, what: `${String(payload?.['status'])} by Legal lead` }] }
+        ? { ...f, updatedAt: NOW + 1000, status: payload?.['status'] as FollowUp['status'], history: [...f.history, { at: NOW + 1000, what: `${String(payload?.['status'])} by Legal lead` }] }
         : { ...f, due: { day: String(payload?.['day']), phrase: 'set by hand', precision: 'day', at: Date.parse(`${String(payload?.['day'])}T23:59:59Z`) } };
     items = items.map((x) => (x.id === f.id ? next : x));
     return next;

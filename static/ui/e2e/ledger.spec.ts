@@ -101,6 +101,30 @@ test('mine shows only the viewer\'s promises', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'share the final banner set' })).toHaveCount(0);
 });
 
+for (const width of [1280, 390]) {
+  test(`shows source-linked changes after an exact owner's handoff at ${width}px`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 880 });
+    await page.goto('/?duplicateOwner=1');
+    const select = page.getByRole('combobox', { name: 'Owner' });
+    await select.selectOption('a-legal');
+    const delta = page.getByRole('region', { name: 'Changes since last owner handoff' });
+    await delta.getByRole('button', { name: 'Record owner handoff' }).click();
+    await expect(delta.getByText('No visible promise changes.')).toBeVisible();
+    await select.selectOption('a-design');
+    await expect(delta.getByText('No handoff recorded for this owner yet.')).toBeVisible();
+    await select.selectOption('a-legal');
+    await page.getByRole('listitem').filter({ hasText: 'send the redlined MSA' }).getByRole('button', { name: 'Mark kept' }).click();
+    await expect(delta.getByRole('listitem')).toContainText('send the redlined MSA · kept');
+    await expect(delta).not.toContainText('share the final banner set');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await delta.screenshot({ path: process.env.FEATURE_SCREENSHOTS
+      ? `${process.env.FEATURE_SCREENSHOTS}/said-done-handoff-${width}.png`
+      : info.outputPath('handoff.png') });
+    await delta.getByRole('button', { name: /LEO-4/ }).click();
+    expect(await page.evaluate(() => window.__sdNav)).toEqual(['/browse/LEO-4']);
+  });
+}
+
 test('creates a shareable handoff from the open promises matching the current filters', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('/');
