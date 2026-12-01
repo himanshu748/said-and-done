@@ -66,6 +66,7 @@ modules:
         - list-promises
         - promise-stats
         - promises-for-item
+        - owner-queue
 
   action:
     - key: list-promises
@@ -111,6 +112,18 @@ modules:
           required: true
           description: Jira issue key or id, or Confluence page id.
 
+    - key: owner-queue
+      name: Open queue for exact owner
+      function: owner-queue-fn
+      actionVerb: GET
+      description: Read-only. Lists visible open and slipping promises for one exact Atlassian account ID, with deadlines and source references.
+      inputs:
+        accountId:
+          title: Owner account ID
+          type: string
+          required: true
+          description: An exact Atlassian account ID. Never infer it from a display name.
+
   rovo:mcp:
     - key: promise-keeper-mcp
       name: Promise Keeper
@@ -118,6 +131,7 @@ modules:
         - list-promises
         - promise-stats
         - promises-for-item
+        - owner-queue
 
   trigger:
     - key: jira-comment-trigger
@@ -155,6 +169,8 @@ modules:
       handler: index.promiseStats
     - key: promises-for-item-fn
       handler: index.promisesForItem
+    - key: owner-queue-fn
+      handler: index.ownerQueue
 
 resources:
   - key: ui

@@ -90,6 +90,18 @@ export function createPromiseStatsHandler(deps: AgentDeps) {
   };
 }
 
+export function createOwnerQueueHandler(deps: AgentDeps) {
+  return async (payload: unknown): Promise<AgentActionResult> => {
+    const accountId = textInput(payloadObject(payload).accountId, 128);
+    if (!accountId) return invalid();
+    const read = await readVisible(deps, deps.listAll);
+    if (!read.ok) return read.result;
+    return listForAgent(read.items.filter((item) =>
+      item.owner.accountId === accountId && (item.status === 'open' || item.status === 'slipping'),
+    ), {}, deps.now());
+  };
+}
+
 export function createPromisesForItemHandler(deps: AgentDeps) {
   return async (payload: unknown): Promise<AgentActionResult> => {
     const body = payloadObject(payload);
@@ -120,3 +132,4 @@ const defaultDeps: AgentDeps = {
 export const listPromises = createListPromisesHandler(defaultDeps);
 export const promiseStats = createPromiseStatsHandler(defaultDeps);
 export const promisesForItem = createPromisesForItemHandler(defaultDeps);
+export const ownerQueue = createOwnerQueueHandler(defaultDeps);

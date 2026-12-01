@@ -5,7 +5,7 @@ import { ingestJiraComment, ingestPage, ingestPageComment } from './sources';
 import { getFollowUp, listFollowUps, saveFollowUp } from './store';
 
 export { handler } from './resolver';
-export { listPromises, promiseStats, promisesForItem } from './agent';
+export { listPromises, promiseStats, promisesForItem, ownerQueue } from './agent';
 
 interface JiraCommentEvent {
   issue: { id: string; key: string; fields?: { summary?: string } };
