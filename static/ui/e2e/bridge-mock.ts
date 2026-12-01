@@ -21,7 +21,7 @@ const moduleKey = params.get('module') ?? 'jira-ledger';
 const NOW = Date.UTC(2026, 10, 25, 10);
 const ndaCreatedAt = Date.UTC(2026, 10, 20, 10);
 const lead = { accountId: 'a-legal', name: 'Legal lead' };
-const design = { accountId: 'a-design', name: 'Design lead' };
+const design = { accountId: 'a-design', name: params.get('duplicateOwner') === '1' ? lead.name : 'Design lead' };
 
 function item(id: string, action: string, quote: string, extra: Partial<FollowUp> = {}): FollowUp {
   const createdAt = extra.createdAt ?? NOW - 86_400_000;
