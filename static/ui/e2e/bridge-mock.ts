@@ -5,6 +5,7 @@
  * Calls are recorded on window.__sdCalls and router navigations on window.__sdNav.
  */
 import { dayInZone, endOfDayInZone, parseDue } from '../../../src/core/dates';
+import { ownerQueueForAgent } from '../../../src/core/agentView';
 import type { FollowUp } from '../../../src/core/ledger';
 
 declare global {
@@ -58,6 +59,20 @@ let items: FollowUp[] =
 
 window.__sdCalls = [];
 window.__sdNav = [];
+
+const legalOwner = { ...lead, name: 'Alex Chen' };
+const designOwner = { ...design, name: 'Alex Chen' };
+const queueItems = [
+  item('queue-legal', 'review the renewal clause', "I'll review the renewal clause by Tuesday.", { owner: legalOwner, author: legalOwner }),
+  item('queue-design', 'upload the launch artwork', "I'll upload the launch artwork tomorrow.", {
+    owner: designOwner, author: designOwner,
+    source: { product: 'confluence', kind: 'comment', containerId: '10002', containerKey: 'DESIGN-42', title: 'Launch assets', itemId: '20002', url: '/wiki/spaces/DESIGN/pages/10002' },
+  }),
+];
+
+export const sampleQueues = [legalOwner, designOwner].map((owner) => ({
+  owner, queue: ownerQueueForAgent(queueItems, owner.accountId, NOW),
+}));
 
 function stats() {
   const live = items.filter((f) => !f.dismissed).filter((f) => f.status === 'open' || f.status === 'slipping');

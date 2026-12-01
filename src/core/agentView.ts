@@ -72,6 +72,12 @@ export function statsForAgent(items: FollowUp[], now: number): Stats {
   return ledgerStats(active(items), now);
 }
 
+export function ownerQueueForAgent(items: FollowUp[], accountId: string, now: number): AgentListResult {
+  return listForAgent(items.filter((item) =>
+    item.owner.accountId === accountId && (item.status === 'open' || item.status === 'slipping'),
+  ), {}, now);
+}
+
 export function listContainerForAgent(items: FollowUp[], product: FollowUp['source']['product'], containerId: string, now: number): AgentListResult {
   const wanted = containerId.trim().toLowerCase();
   const scoped = items.filter(
