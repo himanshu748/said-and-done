@@ -153,6 +153,16 @@ test('keeps an empty owner queue after its last promise is dismissed', async ({ 
   await expect(owner).toHaveValue('a-design');
 });
 
+test('disambiguates separate accounts with the same owner name', async ({ page }) => {
+  await page.goto('/?duplicateOwner=1');
+  const owner = page.getByRole('combobox', { name: 'Owner' });
+  const options = owner.getByRole('option');
+  await expect(options).toHaveText(['All owners', 'Legal lead (a-design)', 'Legal lead (a-legal)']);
+  await owner.selectOption({ label: 'Legal lead (a-design)' });
+  await expect(page.getByRole('heading', { name: 'share the final banner set' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'send the redlined MSA' })).toHaveCount(0);
+});
+
 test('selects the handoff text if the clipboard is blocked', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('Clipboard blocked')) } });

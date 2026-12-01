@@ -123,6 +123,8 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
     if (owner && !people.has(owner.accountId)) people.set(owner.accountId, owner.name);
     return [...people].sort(([aId, a], [bId, b]) => a.localeCompare(b) || aId.localeCompare(bId));
   }, [data.items, owner]);
+  const ownerNameCounts = new Map<string, number>();
+  for (const [, name] of owners) ownerNameCounts.set(name, (ownerNameCounts.get(name) ?? 0) + 1);
   const selectedOwner = owner?.accountId ?? '';
 
   const shown = useMemo(() => {
@@ -204,7 +206,9 @@ function LedgerView({ data, siteUrl, onChange, onScan, scanning, error, retryRef
                 setOwner(person && { accountId: person[0], name: person[1] });
               }}>
                 <option value="">All owners</option>
-                {owners.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+                {owners.map(([id, name]) => (
+                  <option key={id} value={id}>{(ownerNameCounts.get(name) ?? 0) > 1 ? `${name} (${id})` : name}</option>
+                ))}
               </select>
             </label>
           </div>
