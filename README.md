@@ -1,5 +1,9 @@
 # Said & Done
 
+A Jira and Confluence ledger that tracks promises and follow-ups.
+[Try the simulated promise ledger](https://said-and-done-walkthrough.vercel.app/).
+[Judge proof and limits](PROOF.md).
+
 **Promises in Jira and Confluence get buried before anyone follows up.**
 
 [Try the promise ledger](https://said-and-done-walkthrough.vercel.app/) with sample Jira and Confluence follow-ups. Changes stay in your browser and reset when you reload.
