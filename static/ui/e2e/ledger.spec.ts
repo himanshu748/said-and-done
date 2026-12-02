@@ -1,5 +1,32 @@
 import { expect, test } from '@playwright/test';
 
+test('the Promise Keeper action fixture changes its output with caller access', async ({ page }, info) => {
+  await page.goto('/');
+  const replay = page.getByRole('region', { name: 'Try a Promise Keeper action' });
+  const result = replay.getByRole('region', { name: 'Action response' });
+  const run = replay.getByRole('button', { name: 'Run action replay' });
+  await expect(replay).toContainText('No native Rovo invocation or live permission check');
+  await expect(result).toBeEmpty();
+  await run.click();
+  await expect(result).toContainText('{"accountId":"a-design"}');
+  await expect(result).toContainText('1 visible open or slipping promise');
+  await expect(result).toContainText('Confluence · DESIGN-42');
+  await expect(result).not.toContainText('LEO-4');
+  const screenshot = (name: string) => process.env.FEATURE_SCREENSHOTS
+    ? `${process.env.FEATURE_SCREENSHOTS}/said-and-done-${name}.png` : info.outputPath(`${name}.png`);
+  await replay.screenshot({ path: screenshot('promise-keeper-visible') });
+  await replay.getByLabel('Fixture caller access').selectOption('jira');
+  await run.click();
+  await expect(result).toContainText('Jira-only fixture access');
+  await expect(result).toContainText('No visible promises for this owner.');
+  await expect(result).not.toContainText('DESIGN-42');
+  await expect(result).not.toContainText('upload the launch artwork');
+  await replay.screenshot({ path: screenshot('promise-keeper-restricted') });
+  await replay.getByLabel('Fixture account ID').selectOption('a-legal');
+  await run.click();
+  await expect(result).toContainText('Jira · LEO-4');
+});
+
 test('same-name owners get only the promises for their exact account ID', async ({ page }, info) => {
   await page.goto('/');
   const demo = page.getByRole('region', { name: 'Same name, separate owner queues' });

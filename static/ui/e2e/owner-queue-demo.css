@@ -1,0 +1,28 @@
+.fixture-action {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  border-radius: 1rem;
+  box-shadow: var(--shadow);
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+.fixture-action h2, .fixture-action h3 { margin: 0; }
+.fixture-action p { color: var(--ink-2); }
+.fixture-action__form { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.fixture-action__form label { display: grid; gap: .25rem; font-weight: 600; }
+.fixture-action__form select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  padding: .5rem;
+}
+.fixture-action__result:not(:empty) {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+}
+.fixture-action__result blockquote { margin: .5rem 0; padding-inline-start: .75rem; border-inline-start: 3px solid var(--accent); }
