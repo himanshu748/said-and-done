@@ -47,6 +47,24 @@ test('same-name owners get only the promises for their exact account ID', async 
     : info.outputPath('owner-queues.png') });
 });
 
+test('recorded reply receipts distinguish slipping from done using classifier evidence', async ({ page }, info) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/');
+  const receipts = page.getByRole('region', {name:'Check why a promise changed state'});
+  await expect(receipts).toContainText('this browser replay does not call Forge or Rovo');
+  await expect(receipts).toContainText('Classifier: Slipping · Evidence: I need more time to publish the release notes.');
+  await expect(receipts).toContainText('Recorded ledger: Slipping · original due date Dec 4.');
+  await receipts.getByText('Show the recorded Forge capture', {exact:true}).click();
+  const capture = receipts.getByRole('img', {name:'Recorded ledger state for Jira · release notes'});
+  await expect(capture).toBeVisible();
+  await capture.evaluate((image:HTMLImageElement) => image.decode());
+  await receipts.screenshot({path:process.env.FEATURE_SCREENSHOTS
+    ? `${process.env.FEATURE_SCREENSHOTS}/said-and-done-reply-receipt.png` : info.outputPath('reply-receipt.png')});
+  await receipts.getByLabel('Recorded reply').selectOption('confluence-kept');
+  await expect(receipts).toContainText('Classifier: Done · Evidence: Sent the handover checklist.');
+  await expect(receipts).toContainText('Recorded ledger: Kept.');
+});
+
 for (const [stage, message] of [['context', 'Could not load the Atlassian context'], ['list', 'Could not load promises']] as const) {
   test(`recovers when ${stage} fails on startup`, async ({ page }) => {
     await page.goto(`/?startupError=${stage}`);
