@@ -8,16 +8,18 @@ import confluenceSlipping from '../../../docs/evidence/confluence-slipping.jpg';
 import { replayOwnerQueue, sampleQueues } from './bridge-mock';
 import './owner-queue-demo.css';
 
+const releaseNotesReceipt = {id:'jira-slipping', label:'Jira · release notes', promise:"I'll publish the release notes by Dec 4.", reply:'I need more time to publish the release notes. Can we move it to Dec 7?', observed:'Slipping · original due date Dec 4', image:jiraSlipping};
+
 const receipts = [
   {id:'jira-kept', label:'Jira · budget', promise:"I'll send the updated budget by Friday.", reply:'Sent the updated budget.', observed:'Kept', image:jiraKept},
-  {id:'jira-slipping', label:'Jira · release notes', promise:"I'll publish the release notes by Dec 4.", reply:'I need more time to publish the release notes. Can we move it to Dec 7?', observed:'Slipping · original due date Dec 4', image:jiraSlipping},
+  releaseNotesReceipt,
   {id:'confluence-kept', label:'Confluence · handover checklist', promise:"I'll send the handover checklist by Dec 4.", reply:'Sent the handover checklist.', observed:'Kept', image:confluenceKept},
   {id:'confluence-slipping', label:'Confluence · escalation map', promise:"I'll publish the escalation map by Dec 4.", reply:'I need more time to publish the escalation map. Can we move it to Dec 7?', observed:'Slipping · original due date Dec 4', image:confluenceSlipping},
 ];
 
 function ReplyReceipts() {
-  const [id, setId] = useState('jira-slipping');
-  const receipt = receipts.find(item => item.id === id) ?? receipts[1]!;
+  const [id, setId] = useState(releaseNotesReceipt.id);
+  const receipt = receipts.find(item => item.id === id) ?? releaseNotesReceipt;
   const result = readReply(receipt.reply);
   return (
     <section className="fixture-action" aria-labelledby="reply-receipts-title">
