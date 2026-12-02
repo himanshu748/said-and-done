@@ -1,7 +1,45 @@
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
+import { readReply } from '../../../src/core/followup';
+import jiraKept from '../../../docs/evidence/jira-kept.jpg';
+import jiraSlipping from '../../../docs/evidence/jira-slipping.jpg';
+import confluenceKept from '../../../docs/evidence/confluence-kept.jpg';
+import confluenceSlipping from '../../../docs/evidence/confluence-slipping.jpg';
 import { replayOwnerQueue, sampleQueues } from './bridge-mock';
 import './owner-queue-demo.css';
+
+const receipts = [
+  {id:'jira-kept', label:'Jira · budget', promise:"I'll send the updated budget by Friday.", reply:'Sent the updated budget.', observed:'Kept', image:jiraKept},
+  {id:'jira-slipping', label:'Jira · release notes', promise:"I'll publish the release notes by Dec 4.", reply:'I need more time to publish the release notes. Can we move it to Dec 7?', observed:'Slipping · original due date Dec 4', image:jiraSlipping},
+  {id:'confluence-kept', label:'Confluence · handover checklist', promise:"I'll send the handover checklist by Dec 4.", reply:'Sent the handover checklist.', observed:'Kept', image:confluenceKept},
+  {id:'confluence-slipping', label:'Confluence · escalation map', promise:"I'll publish the escalation map by Dec 4.", reply:'I need more time to publish the escalation map. Can we move it to Dec 7?', observed:'Slipping · original due date Dec 4', image:confluenceSlipping},
+];
+
+function ReplyReceipts() {
+  const [id, setId] = useState('jira-slipping');
+  const receipt = receipts.find(item => item.id === id) ?? receipts[1]!;
+  const result = readReply(receipt.reply);
+  return (
+    <section className="fixture-action" aria-labelledby="reply-receipts-title">
+      <h2 id="reply-receipts-title">Check why a promise changed state</h2>
+      <p>Replay the reply classifier on test comments recorded in the 28 November Forge check. The capture is from that run; this browser replay does not call Forge or Rovo.</p>
+      <label>Recorded reply <select value={id} onChange={event => setId(event.currentTarget.value)}>
+        {receipts.map(({id,label}) => <option value={id} key={id}>{label}</option>)}
+      </select></label>
+      <div aria-live="polite">
+        <p>Promise: <q>{receipt.promise}</q></p>
+        <p>Reply: <q>{receipt.reply}</q></p>
+        <p>Classifier: <strong>{result?.signal === 'done' ? 'Done' : result?.signal === 'slipping' ? 'Slipping' : 'No status change'}</strong>{result && <> · Evidence: <q>{result.evidence}</q></>}</p>
+        <p>Recorded ledger: {receipt.observed}.</p>
+        <details key={receipt.id}>
+          <summary>Show the recorded Forge capture</summary>
+          <img src={receipt.image} alt={`Recorded ledger state for ${receipt.label}`} style={{display:'block',maxWidth:'100%',height:'auto'}} />
+        </details>
+      </div>
+      <p><a href="https://github.com/himanshu748/said-and-done/blob/main/docs/evidence/native-forge-2026-11-28.md">Read the native verification notes</a></p>
+    </section>
+  );
+}
 
 function ActionReplay() {
   const [snapshot, setSnapshot] = useState<{ accountId: string; jiraOnly: boolean } | null>(null);
@@ -49,6 +87,7 @@ const root = document.getElementById('owner-queue-demo');
 if (root) createRoot(root).render(
   <section aria-labelledby="owner-queue-title" style={{ maxWidth: '68rem', margin: '1rem auto', padding: '0 1rem' }}>
     <ActionReplay />
+    <ReplyReceipts />
     <h2 id="owner-queue-title">Same name, separate owner queues</h2>
     <p>Full-access fixture examples: both owners are named Alex Chen. The owner-queue filter uses the exact account ID, not the display name. No live Jira, Confluence, or Rovo call.</p>
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 18rem), 1fr))', gap: '1rem' }}>
