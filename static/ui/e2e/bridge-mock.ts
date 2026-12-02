@@ -70,8 +70,12 @@ const queueItems = [
   }),
 ];
 
+export function replayOwnerQueue(accountId: string, visibleProducts: ReadonlySet<FollowUp['source']['product']>) {
+  return ownerQueueForAgent(queueItems.filter(({ source }) => visibleProducts.has(source.product)), accountId, NOW);
+}
+
 export const sampleQueues = [legalOwner, designOwner].map((owner) => ({
-  owner, queue: ownerQueueForAgent(queueItems, owner.accountId, NOW),
+  owner, queue: replayOwnerQueue(owner.accountId, new Set(['jira', 'confluence'])),
 }));
 
 function stats() {

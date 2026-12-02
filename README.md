@@ -45,6 +45,9 @@ npm ci && npm run demo
 ~~~
 
 Open [localhost:4173](http://localhost:4173) to try the ledger with sample data.
+Run **Try a Promise Keeper action**, then switch the same Confluence owner's
+fixture caller to **Jira only** and rerun it: the cited promise disappears.
+This exercises the shared owner-queue filter with simulated visibility, not native Rovo.
 This path uses a mocked Forge bridge. It resets on reload and does not connect
 to Jira or Confluence.
 
