@@ -33,8 +33,8 @@ in the primary and judge builds; native chat invocation is not verified.
 
 ## Try the native judge build
 
-Use the signed **Said & Done (judge build)** install link in the
-[Codegeist entry](https://devpost.com/software/said-done-fmg1ez). An admin
+Use the signed **[Said & Done (judge build) install link][judge-install]**
+(also in the [Codegeist entry](https://devpost.com/software/said-done-fmg1ez)). An admin
 installs it on an Atlassian Cloud test site with Jira and Confluence.
 
 - [Judge setup and repeatable checks](docs/development.md#try-it-on-an-atlassian-site)
@@ -59,3 +59,5 @@ to Jira or Confluence.
 [Privacy](PRIVACY.md)
 
 [MIT License](LICENSE).
+
+[judge-install]: https://developer.atlassian.com/console/install/700d5de2-08d6-447f-8640-89ba451c16af?signature=AYABePwXkwrYe7Ozv0PHuJW5WVwAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBg9i12WVAQE3lAFdPPM79CwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDMA6Jq6J0JwptE%2FSNgIBEIA7J0v%2BsKbGg6HIdcj%2BJHPbAkQSI9MgLE5QF7rWvZkDlXHJ8YolpoNATmpETAiCAB9%2BLor5N8kXVAwKVlQAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH1HExwMdvxRx3VD4FQfG2rAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMpm95FbFXzqMrvJNWAgEQgDs%2F3PXZ3veuseaXE7aR8Iw3zbb14mwowu9DF7kwzqJTuQBiXRjRO9NMg15hxVIYZkmza005qDFAFIxSlQAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAU%2F0HarmszNmS%2BE%2Bbjm6T1IAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAw6xl5ytXaAlP0JZogCARCAO2196xtCiLBOCi786JMZhtu5B2fHzNb94oMDVUSCnAsjQHN%2FlMsxjw410ETT8WEq2%2BgIy5iZ16bziBhMAgAAAAAMAAAQAAAAAAAAAAAAAAAAAFJyReV94ZUGbl9eHSZ2plL%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADLPD%2Be%2F4Cozs5YaL56yk%2Ful10gP%2BNXi9BQtzafHBwakXwto8h31BMFR9mPBtDtwQCQF2GhgA2lFOtszcj0L%2BSKvrtw%3D&product=jira&product=confluence
