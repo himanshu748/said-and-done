@@ -1,12 +1,10 @@
 # Said & Done
 
 A Jira and Confluence ledger that tracks promises and follow-ups.
-[Try the simulated promise ledger](https://said-and-done-walkthrough.vercel.app/).
-[Judge proof and limits](PROOF.md).
-
-**Promises in Jira and Confluence get buried before anyone follows up.**
-
-[Try the promise ledger](https://said-and-done-walkthrough.vercel.app/) with sample Jira and Confluence follow-ups. Changes stay in your browser and reset when you reload.
+[Try the sample ledger](https://said-and-done-walkthrough.vercel.app/) ·
+[Install on a test site](#try-the-native-judge-build) ·
+[Watch the demo](https://youtu.be/_fGu7I4yyG0) ·
+[Judge proof and limits](PROOF.md)
 
 <img src="docs/screenshots/jira-ledger-real.png" width="640" alt="Said & Done ledger with open, overdue, and kept follow-ups">
 
@@ -16,6 +14,9 @@ and **Not a promise** to dismiss a false match. Use **Prepare handoff** to turn
 the open promises matching your filters into a copyable update with source links.
 Select an **Owner** to review and share that person's queue without matching
 promises that merely mention them.
+
+In the browser demo, start with **Overdue**, then choose **Prepare handoff** to
+see what you can share. This uses sample data and resets on reload.
 
 ## How it uses Atlassian
 

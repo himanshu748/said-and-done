@@ -16,7 +16,7 @@ export default defineConfig({
         attrs: { style: 'margin: 0; padding: 8px 16px; text-align: center; background: var(--amber-bg);' },
         children: 'Local demo with sample data. Reload to reset your changes.',
         injectTo: 'body-prepend',
-      }, { tag: 'div', attrs: { id: 'owner-queue-demo' }, injectTo: 'body-prepend' },
+      }, { tag: 'div', attrs: { id: 'owner-queue-demo' }, injectTo: 'body' },
       { tag: 'script', attrs: { type: 'module', src: '/e2e/owner-queue-demo.tsx' }, injectTo: 'body' }] },
     },
   ],

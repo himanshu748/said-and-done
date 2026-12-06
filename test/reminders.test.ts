@@ -1,14 +1,15 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import type { FollowUp } from '../src/core/ledger';
 
-const { listFollowUps, getFollowUp, saveFollowUp, addJiraComment } = vi.hoisted(() => ({
+const { listFollowUps, getFollowUp, saveFollowUp, claimReminder, addJiraComment } = vi.hoisted(() => ({
   listFollowUps: vi.fn(),
   getFollowUp: vi.fn(),
   saveFollowUp: vi.fn(),
+  claimReminder: vi.fn(),
   addJiraComment: vi.fn(),
 }));
 
-vi.mock('../src/store', () => ({ listFollowUps, getFollowUp, saveFollowUp }));
+vi.mock('../src/store', () => ({ listFollowUps, getFollowUp, saveFollowUp, claimReminder }));
 vi.mock('../src/site', () => ({ addJiraComment }));
 vi.mock('../src/resolver', () => ({ handler: {} }));
 vi.mock('../src/agent', () => ({ listPromises: vi.fn(), promiseStats: vi.fn(), promisesForItem: vi.fn() }));
@@ -52,6 +53,7 @@ it.each([
   await sendReminders();
 
   expect(addJiraComment).not.toHaveBeenCalled();
+  expect(claimReminder).not.toHaveBeenCalled();
   expect(saveFollowUp).not.toHaveBeenCalled();
 });
 
@@ -60,9 +62,29 @@ it('posts and records a reminder that the current promise still owes', async () 
   vi.setSystemTime(now);
   listFollowUps.mockResolvedValue([record]);
   getFollowUp.mockResolvedValue(record);
+  claimReminder.mockResolvedValue(true);
 
   await sendReminders();
 
   expect(addJiraComment).toHaveBeenCalledOnce();
   expect(saveFollowUp).toHaveBeenCalledWith(expect.objectContaining({ id: 'promise', nudges: ['overdue'] }));
+});
+
+it('does not repost after Jira accepted the reminder but saving the ledger receipt failed', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  listFollowUps.mockResolvedValue([record]);
+  getFollowUp.mockResolvedValue(record);
+  claimReminder.mockResolvedValueOnce(true).mockResolvedValue(false);
+  saveFollowUp.mockRejectedValueOnce(new Error('receipt write failed'));
+
+  await sendReminders();
+  await sendReminders();
+
+  expect(claimReminder.mock.calls).toEqual([
+    [record.id, due.at, 'overdue'],
+    [record.id, due.at, 'overdue'],
+  ]);
+  expect(addJiraComment).toHaveBeenCalledOnce();
+  expect(saveFollowUp).toHaveBeenCalledOnce();
 });

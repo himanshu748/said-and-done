@@ -80,6 +80,9 @@ test('ledger groups open promises by deadline and settles one', async ({ page })
   await page.goto('/');
   await expect(page.getByText('Local demo with sample data. Reload to reset your changes.')).toBeVisible();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('kept track of');
+  const ledger = await page.getByRole('heading', { level: 1 }).boundingBox();
+  const replay = await page.getByRole('heading', { name: 'Try a Promise Keeper action' }).boundingBox();
+  expect(ledger && replay && ledger.y < replay.y).toBe(true);
   const overdue = page.getByRole('region', { name: 'Overdue' });
   await expect(overdue.getByRole('heading', { name: 'send the redlined MSA' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'No date given' })).toContainText('update the checklist');
