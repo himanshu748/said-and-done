@@ -26,7 +26,9 @@ and reminders in Atlassian.
 
 For the contest, use the **Said & Done (judge build)** install link on
 [Devpost](https://devpost.com/software/said-done-fmg1ez), an unlisted copy built
-from the same source as the Marketplace app. The installer requires an Atlassian
+from the same source as the app submitted for Marketplace listing
+([review ticket ECOHELP-188754](https://ecosystem.atlassian.net/browse/ECOHELP-188754); Atlassian sign-in required).
+The installer requires an Atlassian
 account with admin access to a site running both Jira and Confluence.
 
 1. Install the shared judge build on both products of the same test site. Use
