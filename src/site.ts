@@ -13,6 +13,15 @@ async function json<T>(res: { ok: boolean; status: number; json: () => Promise<u
   return (await res.json()) as T;
 }
 
+export class CommentRejected extends Error {}
+
+function checkCommentResponse(res: { ok: boolean; status: number }, what: string): void {
+  if (res.ok) return;
+  const message = `${what} failed: HTTP ${res.status}`;
+  if (res.status >= 400 && res.status < 500 && res.status !== 408) throw new CommentRejected(message);
+  throw new Error(message);
+}
+
 export interface SiteUser extends Person {
   timeZone: string;
   isApp: boolean;
@@ -95,7 +104,7 @@ export async function visibleIssueIds(ids: string[]): Promise<Set<string>> {
 }
 
 export async function addJiraComment(issueId: string, body: unknown): Promise<void> {
-  await json(
+  checkCommentResponse(
     await api.asApp().requestJira(route`/rest/api/3/issue/${issueId}/comment`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
@@ -245,7 +254,7 @@ export async function visiblePageIds(ids: string[]): Promise<Set<string>> {
 }
 
 export async function addPageComment(pageId: string, body: unknown): Promise<void> {
-  await json(
+  checkCommentResponse(
     await api.asApp().requestConfluence(route`/wiki/api/v2/footer-comments`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

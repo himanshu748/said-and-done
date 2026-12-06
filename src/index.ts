@@ -1,8 +1,8 @@
 import { nudgeDue, withEvent } from './core/ledger';
 import { reminderDoc } from './core/reminder';
-import { addJiraComment, addPageComment, getIssue, getJiraComment, getPage, getPageComment } from './site';
+import { addJiraComment, addPageComment, CommentRejected, getIssue, getJiraComment, getPage, getPageComment } from './site';
 import { ingestJiraComment, ingestPage, ingestPageComment } from './sources';
-import { getFollowUp, listFollowUps, saveFollowUp } from './store';
+import { claimReminder, getFollowUp, listFollowUps, releaseReminder, saveFollowUp } from './store';
 
 export { handler } from './resolver';
 export { listPromises, promiseStats, promisesForItem, ownerQueue } from './agent';
@@ -42,15 +42,21 @@ export async function sendReminders(): Promise<void> {
     try {
       // The list may be old by the time earlier reminders have been posted.
       const f = await getFollowUp(listed.id);
-      if (!f) continue;
+      if (!f?.due) continue;
       const kind = nudgeDue(f, now);
       if (!kind) continue;
-      if (f.source.product === 'jira') await addJiraComment(f.source.containerId, reminderDoc(f, kind));
-      else await addPageComment(f.source.containerId, reminderDoc(f, kind));
+      if (!(await claimReminder(f.id, f.due.at, kind))) continue;
+      try {
+        if (f.source.product === 'jira') await addJiraComment(f.source.containerId, reminderDoc(f, kind));
+        else await addPageComment(f.source.containerId, reminderDoc(f, kind));
+      } catch (error) {
+        if (error instanceof CommentRejected) await releaseReminder(f.id, f.due.at, kind);
+        throw error;
+      }
+      sent++;
       const cur = await getFollowUp(f.id);
       if (!cur || cur.due?.day !== f.due?.day || cur.due?.at !== f.due?.at || cur.nudges.includes(kind)) continue;
       await saveFollowUp(withEvent(cur, { nudges: [...cur.nudges, kind] }, kind === 'overdue' ? 'Overdue reminder posted' : 'Reminder posted', now));
-      sent++;
     } catch (e) {
       console.error(`reminder ${listed.id} failed`, e);
     }
