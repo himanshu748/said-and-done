@@ -38,6 +38,9 @@ Use the signed **[Said & Done (judge build) install link][judge-install]**
 (also in the [Codegeist entry](https://devpost.com/software/said-done-fmg1ez)). An admin
 installs it on an Atlassian Cloud test site with Jira and Confluence.
 
+The app was submitted for Marketplace listing and is in review, not published.
+See [review ticket ECOHELP-188754](https://ecosystem.atlassian.net/browse/ECOHELP-188754) (Atlassian sign-in required).
+
 - [Judge setup and repeatable checks](docs/development.md#try-it-on-an-atlassian-site)
 - [Recorded native Jira and Confluence checks](docs/evidence/native-forge-2026-11-28.md)
 
