@@ -1,16 +1,21 @@
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { FollowUp } from '../src/core/ledger';
 
-const { listFollowUps, getFollowUp, saveFollowUp, claimReminder, addJiraComment } = vi.hoisted(() => ({
+const { listFollowUps, getFollowUp, saveFollowUp, claimReminder, releaseReminder, requestJira, requestConfluence } = vi.hoisted(() => ({
   listFollowUps: vi.fn(),
   getFollowUp: vi.fn(),
   saveFollowUp: vi.fn(),
   claimReminder: vi.fn(),
-  addJiraComment: vi.fn(),
+  releaseReminder: vi.fn(),
+  requestJira: vi.fn(),
+  requestConfluence: vi.fn(),
 }));
 
-vi.mock('../src/store', () => ({ listFollowUps, getFollowUp, saveFollowUp, claimReminder }));
-vi.mock('../src/site', () => ({ addJiraComment }));
+vi.mock('../src/store', () => ({ listFollowUps, getFollowUp, saveFollowUp, claimReminder, releaseReminder }));
+vi.mock('@forge/api', () => ({
+  default: { asApp: () => ({ requestJira, requestConfluence }) },
+  route: (strings: TemplateStringsArray, ...values: string[]) => String.raw(strings, ...values),
+}));
 vi.mock('../src/resolver', () => ({ handler: {} }));
 vi.mock('../src/agent', () => ({ listPromises: vi.fn(), promiseStats: vi.fn(), promisesForItem: vi.fn() }));
 
@@ -35,6 +40,11 @@ const record: FollowUp = {
   history: [],
 };
 
+beforeEach(() => {
+  requestJira.mockResolvedValue(new Response(null, { status: 201 }));
+  requestConfluence.mockResolvedValue(new Response(null, { status: 201 }));
+});
+
 afterEach(() => {
   vi.resetAllMocks();
   vi.useRealTimers();
@@ -52,7 +62,7 @@ it.each([
 
   await sendReminders();
 
-  expect(addJiraComment).not.toHaveBeenCalled();
+  expect(requestJira).not.toHaveBeenCalled();
   expect(claimReminder).not.toHaveBeenCalled();
   expect(saveFollowUp).not.toHaveBeenCalled();
 });
@@ -66,7 +76,7 @@ it('posts and records a reminder that the current promise still owes', async () 
 
   await sendReminders();
 
-  expect(addJiraComment).toHaveBeenCalledOnce();
+  expect(requestJira).toHaveBeenCalledOnce();
   expect(saveFollowUp).toHaveBeenCalledWith(expect.objectContaining({ id: 'promise', nudges: ['overdue'] }));
 });
 
@@ -85,6 +95,53 @@ it('does not repost after Jira accepted the reminder but saving the ledger recei
     [record.id, due.at, 'overdue'],
     [record.id, due.at, 'overdue'],
   ]);
-  expect(addJiraComment).toHaveBeenCalledOnce();
+  expect(requestJira).toHaveBeenCalledOnce();
+  expect(releaseReminder).not.toHaveBeenCalled();
   expect(saveFollowUp).toHaveBeenCalledOnce();
 });
+
+it.each(['jira', 'confluence'] as const)('retries a %s reminder after HTTP 429 releases its claim', async (product) => {
+  vi.useFakeTimers();
+  vi.setSystemTime(now);
+  const followUp = { ...record, source: { ...record.source, product } };
+  listFollowUps.mockResolvedValue([followUp]);
+  getFollowUp.mockResolvedValue(followUp);
+  let claimed = false;
+  claimReminder.mockImplementation(async () => {
+    if (claimed) return false;
+    claimed = true;
+    return true;
+  });
+  releaseReminder.mockImplementation(async () => { claimed = false; });
+  const post = product === 'jira' ? requestJira : requestConfluence;
+  post.mockResolvedValueOnce(new Response(null, { status: 429 }));
+
+  await sendReminders();
+  expect(releaseReminder).toHaveBeenCalledExactlyOnceWith(record.id, due.at, 'overdue');
+  expect(saveFollowUp).not.toHaveBeenCalled();
+
+  await sendReminders();
+  expect(post).toHaveBeenCalledTimes(2);
+  expect(releaseReminder).toHaveBeenCalledOnce();
+  expect(saveFollowUp).toHaveBeenCalledWith(expect.objectContaining({ nudges: ['overdue'] }));
+});
+
+it.each([new Error('connection interrupted'), new Response(null, { status: 502 })])(
+  'keeps the claim when the comment outcome is unknown (%s)',
+  async (failure) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(now);
+    listFollowUps.mockResolvedValue([record]);
+    getFollowUp.mockResolvedValue(record);
+    claimReminder.mockResolvedValueOnce(true).mockResolvedValue(false);
+    if (failure instanceof Error) requestJira.mockRejectedValueOnce(failure);
+    else requestJira.mockResolvedValueOnce(failure);
+
+    await sendReminders();
+    await sendReminders();
+
+    expect(requestJira).toHaveBeenCalledOnce();
+    expect(releaseReminder).not.toHaveBeenCalled();
+    expect(saveFollowUp).not.toHaveBeenCalled();
+  },
+);

@@ -9,8 +9,10 @@ export async function saveFollowUp(f: FollowUp): Promise<void> {
   await kvs.set(PREFIX + f.id, f);
 }
 
+const reminderKey = (id: string, dueAt: number, kind: Nudge): string => `reminder:${id}:${dueAt}:${kind}`;
+
 export async function claimReminder(id: string, dueAt: number, kind: Nudge): Promise<boolean> {
-  const key = `reminder:${id}:${dueAt}:${kind}`;
+  const key = reminderKey(id, dueAt, kind);
   try {
     await kvs.set(key, true, { keyPolicy: 'FAIL_IF_EXISTS', ttl: { value: 14, unit: 'DAYS' } });
     return true;
@@ -19,6 +21,9 @@ export async function claimReminder(id: string, dueAt: number, kind: Nudge): Pro
     throw error;
   }
 }
+
+export const releaseReminder = (id: string, dueAt: number, kind: Nudge): Promise<void> =>
+  kvs.delete(reminderKey(id, dueAt, kind));
 
 export async function listFollowUps(): Promise<FollowUp[]> {
   const out: FollowUp[] = [];
