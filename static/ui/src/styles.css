@@ -201,6 +201,7 @@ button { font: inherit; color: inherit; }
   .shell { padding: 20px 14px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .hero__actions { align-items: flex-start; }
+  .tabs { flex-wrap: wrap; border-radius: 14px; }
   .card { grid-template-columns: 52px 1fr; gap: 12px; padding: 12px; }
   .card__date { height: 60px; }
 }

@@ -343,6 +343,13 @@ test('small screens and dark theme', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('/?theme=dark');
   await expect(page.locator('html')).toHaveAttribute('data-color-mode', 'dark');
+  const filters = page.getByRole('tablist', { name: 'Filter promises' });
+  await filters.scrollIntoViewIfNeeded();
+  await expect(filters.getByRole('tab', { name: /^Dropped/ })).toBeInViewport({ ratio: 1 });
+  await expect(filters.getByRole('tab', { name: /^All/ })).toBeInViewport({ ratio: 1 });
+  expect(await filters.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+  if (process.env.FEATURE_SCREENSHOTS)
+    await filters.screenshot({ path: `${process.env.FEATURE_SCREENSHOTS}/said-and-done-mobile-filters-390.png` });
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(overflow).toBe(false);
 });
