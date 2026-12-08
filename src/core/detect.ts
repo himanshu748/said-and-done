@@ -20,7 +20,7 @@ const FIRST_PERSON = new RegExp(
   'i',
 );
 const HEDGE = /\b(try to|try and|maybe|might|probably|hopefully|if (?:i|we) (?:can|get|have))\b/i;
-const NOT_AN_ACTION = /^(?:be\s+(?!\w+ing\b)|not\b|never\b|know\b|see if\b|think\b|need\b|assume\b|let you know if\b)/i;
+const NOT_AN_ACTION = /^(?:be\s+(?!\w+ing\b)|not\b|never\b|know\b|see if\b|think\b|need\b|assume\b|miss\b|let you know if\b)/i;
 const REPORTED = /\b(?:said|says|thought|think|told \w+|if|when|whether|unless)\s*(?:that\s*)?$/i;
 const MENTION_COMMIT = /^\s*(?:will|to|is going to|['’]ll|has agreed to|agreed to|promised to|owns|is on)\b\s*(.*)$/i;
 const STRONG_VERB = /^(?:also\s+|definitely\s+|personally\s+)?(send|share|review|update|draft|write|finish|deliver|submit|sign|prepare|follow up|get back|circle back|book|schedule|set up|create|fix|publish|upload|confirm|check|reach out|call|email|post|add|ship|finalize|finalise|file|approve|send over|put together|have|get)\b/i;

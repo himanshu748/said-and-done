@@ -162,7 +162,9 @@ const RULES: Rule[] = [
     const v = resolveDayMonth(today, pair[0] ?? 0, pair[1] ?? 0);
     return v ? { day: v, precision: 'day' } : null;
   } },
-  { re: /\b(?:(?:by|before|until)\s+)?(?:the\s+)?(?:end of (?:the |this )?day|eod|cob|close of business|today|tonight|later today|this (?:afternoon|evening|morning))\b/i, resolve: (_m, today) => ({ day: today, precision: 'day' }) },
+  // "COB Thursday", "EOD on Friday", "noon Monday": the named day wins over the time-of-day word.
+  { re: new RegExp(`\\b(?:(?:by|before|until)\\s+)?(?:the\\s+)?(?:end of (?:the )?day|eod|cob|close of business|noon|midday)\\s+(?:on\\s+)?(?:this\\s+)?${WD}\\b`, 'i'), resolve: (m, today) => ({ day: nextWeekday(today, wdIndex(m[1] ?? ''), true), precision: 'day' }) },
+  { re: new RegExp(`\\b(?:(?:by|before|until)\\s+)?(?:the\\s+)?(?:end of (?:the |this )?day|eod|cob|close of business|today|tonight|later today|this (?:afternoon|evening|morning)|(?:(?:by|before|until)\\s+)(?:noon|midday))\\b(?!\\s+(?:on\\s+)?(?:this\\s+)?(?:tomorrow|tmrw|tmr|next\\s|${WD}\\b))`, 'i'), resolve: (_m, today) => ({ day: today, precision: 'day' }) },
   { re: /\b(?:(?:by|before|until)\s+)?(?:end of (?:the )?day )?(?:tomorrow|tmrw|tmr)\b/i, resolve: (_m, today) => ({ day: addDays(today, 1), precision: 'day' }) },
   { re: /\b(?:(?:by|before|until)\s+)?(?:the\s+)?day after tomorrow\b/i, resolve: (_m, today) => ({ day: addDays(today, 2), precision: 'day' }) },
   { re: new RegExp(`\\b(?:(?:by|before|until|on)\\s+)?next\\s+${WD}\\b`, 'i'), resolve: (m, today) => {
@@ -189,6 +191,15 @@ const RULES: Rule[] = [
     let y = today.y;
     if (q * 3 < today.m) y++;
     return { day: lastDayOfMonth(y, q * 3), precision: 'month' };
+  } },
+  // "within 48 hours": whole days only, rounded down so the due day is never later than promised.
+  { re: /\b(?:in|within)\s+(\d{1,3})\s+(?:hours?|hrs?)\b/i, resolve: (m, today) => ({ day: addDays(today, Math.floor(Number(m[1]) / 24)), precision: 'day' }) },
+  // "by mid-December": the 15th, as a month-level estimate.
+  { re: new RegExp(`\\b${LEAD}mid[- ]?${MON}(?:,?\\s+(\\d{4}))?`, 'i'), resolve: (m, today) => {
+    const month = monthIndex(m[1] ?? '') + 1;
+    if (m[2]) return { day: { y: Number(m[2]), m: month, d: 15 }, precision: 'month' };
+    const v = resolveDayMonth(today, month, 15);
+    return v ? { day: v, precision: 'month' } : null;
   } },
   { re: /\b(?:in|within)\s+(\d{1,2}|an?|one|two|three|four|five|six|seven|ten|a couple of|a few)\s+(business\s+|working\s+)?(day|week)s?\b/i, resolve: (m, today) => {
     const raw = (m[1] ?? '').toLowerCase();

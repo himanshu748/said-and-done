@@ -29,8 +29,16 @@ ledger show the same state. Detection uses the text and dates on the site.
 Promise Keeper is a read-only Rovo agent for the ledger. It can list visible promises, summarize ledger counts, inspect one Jira issue or Confluence page, and return an open handoff queue for one exact account ID via `owner-queue`. The queue excludes other owners even when their display names match. The same actions are exposed as MCP tools.
 
 On a site with Rovo chat, select **Promise Keeper** and ask: “Show open and
-slipping promises for Atlassian account ID `<account-id>`.” The action is deployed
-in the primary and judge builds; native chat invocation is not verified.
+slipping promises for Atlassian account ID `<account-id>`.” The actions ship
+in both the [primary and judge builds](docs/EDITIONS.md). Native Rovo chat was checked once,
+on 2 December 2026, with one synthetic promise
+([receipt](docs/evidence/native-rovo-2026-12-02.md)): Promise Keeper returned the right
+status and due date. The underlying action call was not traced separately, and one
+result does not establish accuracy across sites or permissions.
+
+Detection accuracy on a labelled synthetic corpus, every miss included, is in
+[docs/DETECTION_EVAL.md](docs/DETECTION_EVAL.md). [Bonus eligibility](docs/BONUS_ELIGIBILITY.md) ·
+[How this differs from Standby](docs/DIFFERENCE_NOTE.md).
 
 ## Try the native judge build
 
