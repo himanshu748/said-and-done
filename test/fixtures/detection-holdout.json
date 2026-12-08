@@ -1,0 +1,33 @@
+{
+  "schema": "said-and-done.detection-corpus.v1",
+  "notice": "Synthetic hold-out set written after the detector fixes and scored once, without further tuning. Not customer data.",
+  "writtenOn": "2026-11-24",
+  "cases": [
+    {"text": "I'll ping the auditors by Thursday morning.", "promise": true, "owner": "author", "due": "2026-11-26"},
+    {"text": "I will hand over the keys on Dec 18.", "promise": true, "owner": "author", "due": "2026-12-18"},
+    {"text": "I'll reconcile the ledger before the 30th.", "promise": true, "owner": "author", "due": "2026-11-30"},
+    {"text": "I'll translate the guide into Spanish by next Friday.", "promise": true, "owner": "author", "due": "2026-12-04"},
+    {"text": "I'll merge the branch once CI passes.", "promise": "ambiguous"},
+    {"text": "I'll archive the old tickets this weekend.", "promise": true, "owner": "author", "due": "2026-11-29"},
+    {"text": "I'll send you the invoice in 5 days.", "promise": true, "owner": "author", "due": "2026-11-29"},
+    {"text": "I'm going to rewrite the intro by 12/03.", "promise": true, "owner": "author", "due": "any"},
+    {"text": "@[Priya Nair] will finalise the SOW by Dec 9.", "promise": true, "owner": "Priya Nair", "due": "2026-12-09"},
+    {"text": "@[Tom Weber] to send the minutes tomorrow.", "promise": true, "owner": "Tom Weber", "due": "2026-11-25"},
+    {"text": "@[Uma Patel] has the action to review the risk log by Friday.", "promise": true, "owner": "Uma Patel", "due": "2026-11-27"},
+    {"text": "I'll deploy the patch later today.", "promise": true, "owner": "author", "due": "2026-11-24"},
+    {"text": "I'll order the hardware by the end of the week.", "promise": true, "owner": "author", "due": "2026-11-27"},
+    {"text": "We'll release the beta by 15 December.", "promise": true, "owner": "author", "due": "2026-12-15"},
+    {"text": "I'll take care of the renewal by Monday.", "promise": true, "owner": "author", "due": "2026-11-30"},
+    {"text": "Did you send the PO yet?", "promise": false},
+    {"text": "Would you be able to review this by Friday?", "promise": false},
+    {"text": "I'll be on leave next week.", "promise": false},
+    {"text": "Mark said he'll handle the renewal.", "promise": false},
+    {"text": "I emailed the vendor this morning.", "promise": false},
+    {"text": "I'll admit the timeline is tight.", "promise": false},
+    {"text": "The invoice will be sent automatically on the 1st.", "promise": false},
+    {"text": "I won't make the Friday sync.", "promise": false},
+    {"text": "Happy holidays, everyone!", "promise": false},
+    {"text": "I'll leave it to you to decide.", "promise": false},
+    {"text": "If it's urgent I'll jump on a call.", "promise": false}
+  ]
+}

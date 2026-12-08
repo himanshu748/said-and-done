@@ -1,0 +1,141 @@
+{
+  "main": {
+    "corpus": {
+      "total": 154,
+      "promises": 73,
+      "nonPromises": 64,
+      "ambiguousExcluded": 17
+    },
+    "confusion": {
+      "tp": 73,
+      "fp": 0,
+      "fn": 0,
+      "tn": 64
+    },
+    "precision": 1,
+    "recall": 1,
+    "ownerAccuracy": {
+      "correct": 73,
+      "of": 73
+    },
+    "dueAccuracy": {
+      "correct": 73,
+      "of": 73
+    },
+    "misses": {
+      "falseNegatives": [],
+      "falsePositives": [],
+      "wrongOwner": [],
+      "wrongDue": []
+    },
+    "ambiguous": [
+      {
+        "text": "@[Nico Rossi] said he will review it.",
+        "detected": false
+      },
+      {
+        "text": "We'll take a look.",
+        "detected": false
+      },
+      {
+        "text": "Will do.",
+        "detected": false
+      },
+      {
+        "text": "I'll try to review the brief by Thursday.",
+        "detected": true
+      },
+      {
+        "text": "Hopefully I'll finish the deck by Friday.",
+        "detected": true
+      },
+      {
+        "text": "I might send it tomorrow.",
+        "detected": false
+      },
+      {
+        "text": "I'll probably update the page next week.",
+        "detected": true
+      },
+      {
+        "text": "I'll send it by Friday?",
+        "detected": false
+      },
+      {
+        "text": "If we get approval, we'll ship by Friday.",
+        "detected": false
+      },
+      {
+        "text": "When the build is green I'll deploy.",
+        "detected": false
+      },
+      {
+        "text": "Unless legal objects, I'll send the contract by Monday.",
+        "detected": true
+      },
+      {
+        "text": "The report will be ready by Monday.",
+        "detected": false
+      },
+      {
+        "text": "I'd like to send it by Friday.",
+        "detected": false
+      },
+      {
+        "text": "I need to send the invoice by Friday.",
+        "detected": false
+      },
+      {
+        "text": "I should update the doc tomorrow.",
+        "detected": false
+      },
+      {
+        "text": "I plan to share the deck next week.",
+        "detected": false
+      },
+      {
+        "text": "Run `npm run build` and I'll check the output.",
+        "detected": true
+      }
+    ]
+  },
+  "holdout": {
+    "corpus": {
+      "total": 26,
+      "promises": 14,
+      "nonPromises": 11,
+      "ambiguousExcluded": 1
+    },
+    "confusion": {
+      "tp": 12,
+      "fp": 0,
+      "fn": 2,
+      "tn": 11
+    },
+    "precision": 1,
+    "recall": 0.857,
+    "ownerAccuracy": {
+      "correct": 12,
+      "of": 12
+    },
+    "dueAccuracy": {
+      "correct": 12,
+      "of": 12
+    },
+    "misses": {
+      "falseNegatives": [
+        "I'm going to rewrite the intro by 12/03.",
+        "@[Uma Patel] has the action to review the risk log by Friday."
+      ],
+      "falsePositives": [],
+      "wrongOwner": [],
+      "wrongDue": []
+    },
+    "ambiguous": [
+      {
+        "text": "I'll merge the branch once CI passes.",
+        "detected": false
+      }
+    ]
+  }
+}

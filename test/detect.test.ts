@@ -42,6 +42,7 @@ describe('first-person promises', () => {
     'The contract was sent on Friday.',
     "We'll need legal to look at this.",
     'Will do.',
+    "I'll miss standup tomorrow.",
   ])('ignores "%s"', (text) => {
     expect(find(text)).toEqual([]);
   });
