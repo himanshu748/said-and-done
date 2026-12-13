@@ -3,7 +3,7 @@
 - **Category:** Apps for Business Teams
 - **Bonus:** Best Marketplace published app (submitted for listing; review ticket `ECOHELP-188754`)
 - **Devpost URL:** https://devpost.com/software/said-done-fmg1ez
-- **Demo video:** https://youtu.be/_fGu7I4yyG0
+- **Demo video:** https://youtu.be/pN2xOBoVOBk
 - **Interactive browser walkthrough:** https://said-and-done-walkthrough.vercel.app/
 - **Repository:** https://github.com/himanshu748/said-and-done
 
@@ -29,7 +29,7 @@ Turn promises in Jira and Confluence into dated follow-ups. When the owner repli
 
 - [Interactive browser walkthrough](https://said-and-done-walkthrough.vercel.app/) (no Atlassian account needed): filter to **Overdue**, mark a promise **Kept**, or open **Prepare handoff** to copy an owner's update with source links.
 - [Install the unlisted judge build for Jira and Confluence](https://github.com/himanshu748/said-and-done#try-the-native-judge-build) on a test site where you administer both products (see [editions note](https://github.com/himanshu748/said-and-done/blob/main/docs/EDITIONS.md)).
-- [Watch the demo](https://youtu.be/_fGu7I4yyG0) · [Judge proof and limits](https://github.com/himanshu748/said-and-done/blob/main/PROOF.md) · [Source on GitHub](https://github.com/himanshu748/said-and-done).
+- [Watch the demo](https://youtu.be/pN2xOBoVOBk) · [Judge proof and limits](https://github.com/himanshu748/said-and-done/blob/main/PROOF.md) · [Source on GitHub](https://github.com/himanshu748/said-and-done).
 
 **How it meets the technology requirement:** A Forge app (Runs on Atlassian eligible) using Jira and Confluence product triggers, an hourly scheduled trigger, Forge KVS storage, and Custom UI modules in both products (Jira global page + issue panel, Confluence global page + byline), plus a read-only Rovo agent and MCP tools. Zero external egress and no external AI service.
 
